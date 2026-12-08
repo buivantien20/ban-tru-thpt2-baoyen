@@ -176,7 +176,33 @@ def render_sticky_nav_bar(active_id=None):
         scroll-padding-top: 55px !important;
     }}
     .section-banner-title {{
-        scroll-margin-top: 55px !important;
+        scroll-margin-top: 58px !important;
+        background: linear-gradient(90deg, #EDF6F3 0%, #F8FAFC 100%) !important;
+        border: 1px solid #C9DFDB !important;
+        border-left: 5px solid #087B82 !important;
+        border-radius: 10px !important;
+        padding: 12px 16px !important;
+        margin: 4px 0 16px 0 !important;
+        box-shadow: 0 2px 6px rgba(13, 92, 117, 0.05) !important;
+    }}
+    .section-banner-title h3 {{
+        margin: 0 0 4px 0 !important;
+        padding: 0 !important;
+        font-size: 16.5px !important;
+        font-weight: 800 !important;
+        color: #0D5C75 !important;
+        line-height: 1.35 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }}
+    .section-banner-subtitle {{
+        display: block !important;
+        font-size: 12.5px !important;
+        color: #475569 !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        margin: 0 !important;
     }}
 
     /* 2. Ghim dính sát mép trên cùng tuyệt đối khi cuộn (Top: 0px) */
@@ -358,10 +384,10 @@ def render_sticky_nav_bar(active_id=None):
                     <span>BÁN TRÚ ▾</span>
                 </a>
                 <div class="shortcut-submenu">
-                    <a href="?kenh=7#ban-tru-ktx" target="_self">🛏️ Điểm danh KTX 196 học sinh</a>
-                    <a href="?kenh=7#ban-tru-ktx" target="_self">🍲 Thực đơn & Kiểm thực an toàn bếp</a>
-                    <a href="?kenh=7#ban-tru-ktx" target="_self">🏆 Chấm điểm thi đua phòng ở 5S</a>
-                    <a href="?kenh=7#ban-tru-ktx" target="_self">💳 Thu tiền ăn tự động mã VietQR</a>
+                    <a href="?kenh=7#diem-danh-ktx-196" target="_self">🛏️ Điểm danh KTX 196 học sinh</a>
+                    <a href="?kenh=7#thuc-don-kiem-thuc-bep" target="_self">🍲 Thực đơn & Kiểm thực an toàn bếp</a>
+                    <a href="?kenh=7#cham-diem-phong-5s" target="_self">🏆 Chấm điểm thi đua phòng ở 5S</a>
+                    <a href="?kenh=7#thu-tien-an-vietqr" target="_self">💳 Thu tiền ăn tự động mã VietQR</a>
                 </div>
             </div>
 
@@ -568,7 +594,7 @@ def render_kpi_tong_quan_trang_chu(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai):
                 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #059669; border-radius: 8px; padding: 10px 14px; transition:transform 0.15s ease;">
                     <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">🛏️ BÁN TRÚ & KTX</div>
                     <div style="font-size: 22px; font-weight: 900; color: #059669; margin: 2px 0;">196 <span style="font-size: 12px; font-weight: 600; color: #64748B;">học sinh</span></div>
-                    <div style="font-size: 11px; color: #059669; font-weight: 600;">12 phòng KTX · Mở Bán Trú ➜</div>
+                    <div style="font-size: 11px; color: #059669; font-weight: 600;">19 phòng KTX · Mở Bán Trú ➜</div>
                 </div>
             </a>
             <a href="?kenh=2" target="_self" style="text-decoration:none; color:inherit;">
@@ -1094,7 +1120,7 @@ def render_section_lich_lam_viec(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai):
                     <b style="color:#0D5C75;">⛅ Buổi Chiều (13h30 - 17h00):</b> Bồi dưỡng học sinh giỏi khối 12; Hoạt động ngoại khóa CLB Thể thao & Tiếng Anh.
                 </div>
                 <div>
-                    <b style="color:#B45309;">🌙 Buổi Tối KTX (19h30 - 21h15):</b> Quản nhiệm ca tối kiểm tra tự học tại 12 phòng KTX; Kiểm tra an toàn điện nước 21h30.
+                    <b style="color:#B45309;">🌙 Buổi Tối KTX (19h30 - 21h15):</b> Quản nhiệm ca tối kiểm tra tự học tại 19 phòng KTX; Kiểm tra an toàn điện nước 21h30.
                 </div>
             </div>
         </div>
@@ -2082,402 +2108,888 @@ def render_section_nen_nep(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai, u_info=N
             st.button("📋 Kiểm Tra Niêm Phong Tủ Sổ Đoàn (21 Chi đoàn)", use_container_width=True, key="btn_check_so_doan_sec")
 
 # =============================================================================
-# 9. SECTION 6: BÁN TRÚ & KTX (6 THẺ TÁC NGHIỆP CHUẨN NGHĨA ĐÔ)
+# 9. SECTION 6: BÁN TRÚ & KTX (4 PHÂN HỆ TÁC NGHIỆP ĐỘC LẬP CHUẨN HÓA)
 # =============================================================================
-def render_section_ban_tru(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai, u_info=None):
-    """Khối Bán trú & KTX gồm 6 thẻ tổng quan và Không gian tác nghiệp 4 Tab mở rộng tại chỗ"""
-    thu_nay = lay_thu_tieng_viet()
-    f_tdon = os.path.join(BASE_DIR, "thuc_don_tuan.csv")
-    mon_an_str = "Sườn heo xào chua ngọt, Tôm rim thịt, Canh bí đao sườn, Bắp cải luộc"
-    if os.path.exists(f_tdon):
+def _bt7_to_bool(val):
+    if isinstance(val, bool):
+        return val
+    s = str(val).strip().lower()
+    return s in ["true", "1", "có", "co", "yes", "x", "đã ăn", "có mặt"]
+
+def _bt7_save_csv(df, filename, BASE_DIR, dir_nam):
+    """Lưu đồng bộ CSV Bán trú tại cả thư mục gốc và thư mục năm học"""
+    paths = [os.path.join(BASE_DIR, filename)]
+    if dir_nam and os.path.exists(dir_nam) and os.path.abspath(dir_nam) != os.path.abspath(BASE_DIR):
+        paths.append(os.path.join(dir_nam, filename))
+    for p in paths:
         try:
-            df_d = pd.read_csv(f_tdon, encoding='utf-8-sig').fillna("")
-            df_t = df_d[df_d['Thứ'].str.strip().str.lower() == thu_nay.lower()]
-            if not df_t.empty:
-                r = df_t.iloc[0]
-                mon_an_str = f"{r.get('Món chính 1', '')}, {r.get('Món chính 2', '')}, {r.get('Món rau', '')}, {r.get('Món canh', '')}"
+            df.to_csv(p, index=False, encoding="utf-8-sig")
         except Exception:
             pass
 
-    st_html(f"""
-    <div id="ban-tru-ktx" class="section-banner-title">
-        <h3><span>🛏️</span> QUẢN LÝ BÁN TRÚ & KTX TOÀN DIỆN</h3>
-        <span class="section-banner-subtitle">Hôm nay · {thu_nay} ({datetime.now().strftime('%d/%m/%Y')}) · 196 Học sinh nội trú</span>
-    </div>
-    """)
+def render_section_ban_tru(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai, u_info=None):
+    """
+    KÊNH 7: QUẢN LÝ BÁN TRÚ & KÝ TÚC XÁ TOÀN DIỆN
+    Gồm 4 Thư mục tác nghiệp độc lập, cuộn trực tiếp từ thanh Top Nav:
+    1. 🛏️ Điểm danh KTX 196 học sinh (#diem-danh-ktx-196)
+    2. 🍲 Thực đơn & Kiểm thực an toàn bếp (#thuc-don-kiem-thuc-bep)
+    3. 🏆 Chấm điểm thi đua phòng ở 5S (#cham-diem-phong-5s)
+    4. 💳 Thu tiền ăn tự động mã VietQR (#thu-tien-an-vietqr)
+    """
+    thu_nay = lay_thu_tieng_viet()
+    ngay_hom_nay = datetime.now()
+    ngay_str = ngay_hom_nay.strftime("%d/%m/%Y")
+    thang_str = ngay_hom_nay.strftime("%m/%Y")
 
-    c_bt1, c_bt2, c_bt3 = st.columns(3)
-    with c_bt1:
-        st_html(f"""
-        <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; min-height:165px; box-shadow:0 2px 5px rgba(0,0,0,0.02);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; font-weight:800; color:#0D5C75;">🍲 BỮA ĂN & THỰC ĐƠN</span>
-                <span style="background:#ECFDF5; color:#059669; font-size:10.5px; font-weight:bold; padding:2px 6px; border-radius:8px;">Trưa / Tối</span>
-            </div>
-            <div style="font-size:12px; color:#0F172A; margin:8px 0; line-height:1.4; font-weight:600;">
-                {thu_nay}: {mon_an_str[:48]}...
-            </div>
-            <div style="font-size:11px; color:#059669;">
-                🟢 196 suất cơm chuẩn bị đủ · Thực phẩm có nguồn gốc kiểm định rõ ràng.
-            </div>
-        </div>
-        """)
+    folder_nam = nam_hoc_hien_tai.replace(" ", "")
+    dir_nam = os.path.join(THU_MUC_NAM_HOC, folder_nam) if os.path.exists(THU_MUC_NAM_HOC) else BASE_DIR
 
-    with c_bt2:
-        st_html("""
-        <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; min-height:165px; box-shadow:0 2px 5px rgba(0,0,0,0.02);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; font-weight:800; color:#0D5C75;">🍚 CƠM THỪA & ĐỊNH LƯỢNG</span>
-                <span style="background:#EFF6FF; color:#1D4ED8; font-size:10.5px; font-weight:bold; padding:2px 6px; border-radius:8px;">Tiết kiệm</span>
-            </div>
-            <div style="font-size:12px; color:#0F172A; margin:8px 0; line-height:1.4;">
-                • Lượng cơm thừa trưa nay: <b>< 2.5 kg</b> (Đạt chuẩn tiết kiệm).<br>
-                • Báo cắt cơm trong ngày: <b>0 học sinh</b>.
-            </div>
-            <div style="font-size:11px; color:#475569;">
-                Nhà bếp chủ động điều chỉnh định lượng theo số lượng thực tế.
-            </div>
-        </div>
-        """)
-
-    with c_bt3:
-        st_html("""
-        <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; min-height:165px; box-shadow:0 2px 5px rgba(0,0,0,0.02);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; font-weight:800; color:#0D5C75;">🌙 TRỰC TỰ HỌC TỐI KTX</span>
-                <span style="background:#FFFBEB; color:#B45309; font-size:10.5px; font-weight:bold; padding:2px 6px; border-radius:8px;">19h30 - 21h15</span>
-            </div>
-            <div style="font-size:12px; color:#0F172A; margin:8px 0; line-height:1.4;">
-                • Giáo viên trực tối: <b>Thầy Hoàng Văn Hải</b>.<br>
-                • Địa điểm: 12 phòng KTX & Phòng tự học tầng 2.
-            </div>
-            <div style="font-size:11px; color:#B45309; font-weight:600;">
-                Tắt đèn, khóa cổng KTX đúng 21h30 nghiêm ngặt.
-            </div>
-        </div>
-        """)
-
-    c_bt4, c_bt5, c_bt6 = st.columns(3)
-    with c_bt4:
-        st_html("""
-        <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; min-height:160px; box-shadow:0 2px 5px rgba(0,0,0,0.02); margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; font-weight:800; color:#0D5C75;">🛏️ ĐIỂM DANH KTX & PHÒNG Ở</span>
-                <span style="background:#E0E7FF; color:#4338CA; font-size:10.5px; font-weight:bold; padding:2px 6px; border-radius:8px;">12 Phòng</span>
-            </div>
-            <div style="font-size:12px; color:#0F172A; margin:8px 0; line-height:1.4;">
-                • Sĩ số KTX: <b>196/196 học sinh</b> (Có mặt 100%).<br>
-                • 19 Trưởng phòng đã hoàn thành điểm danh online qua hệ thống.
-            </div>
-        </div>
-        """)
-
-    with c_bt5:
-        st_html("""
-        <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; min-height:160px; box-shadow:0 2px 5px rgba(0,0,0,0.02); margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; font-weight:800; color:#0D5C75;">🏆 THI ĐUA PHÒNG Ở 5S</span>
-                <span style="background:#FEF3C7; color:#92400E; font-size:10.5px; font-weight:bold; padding:2px 6px; border-radius:8px;">5 Tiêu chuẩn</span>
-            </div>
-            <div style="font-size:12px; color:#0F172A; margin:8px 0; line-height:1.4;">
-                • Tiêu chuẩn: Chăn màn, vệ sinh, đồ dùng, điện nước, kỷ luật.<br>
-                • Phòng tiêu biểu tuần này: <b>Phòng 308 & Phòng 401</b> (98đ).
-            </div>
-        </div>
-        """)
-
-    with c_bt6:
-        st_html("""
-        <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; min-height:160px; box-shadow:0 2px 5px rgba(0,0,0,0.02); margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; font-weight:800; color:#0D5C75;">🔍 GIÁM SÁT & SỰ VIỆC</span>
-                <span style="background:#DCFCE7; color:#15803D; font-size:10.5px; font-weight:bold; padding:2px 6px; border-radius:8px;">Bình thường</span>
-            </div>
-            <div style="font-size:12px; color:#0F172A; margin:8px 0; line-height:1.4;">
-                • Tình hình an ninh trật tự: <b>Ổn định, an toàn tuyệt đối</b>.<br>
-                • Cơ sở vật chất: Hệ thống nước nóng và bóng đèn KTX hoạt động tốt.
-            </div>
-        </div>
-        """)
-
-    # =========================================================================
-    # KHÔNG GIAN TÁC NGHIỆP BÁN TRÚ & KTX CHUYÊN SÂU (MỞ RỘNG TẠI CHỖ)
-    # =========================================================================
     u_curr = u_info if isinstance(u_info, dict) else st.session_state.get("user_login", {})
+    fullname_curr = u_curr.get("fullname", "Cán bộ quản lý")
     role_curr = u_curr.get("role", "")
     chuc_danh_curr = u_curr.get("chuc_danh", "")
     ma_lk_curr = u_curr.get("ma_lien_ket", "")
 
-    st.markdown("<div style='margin-top: 16px;'></div>", unsafe_allow_html=True)
-    with st.expander("🛠️ KHÔNG GIAN TÁC NGHIỆP BÁN TRÚ & KTX CHUYÊN SÂU (MỞ RỘNG TẠI CHỖ)", expanded=True):
-        tab_dd, tab_ktx, tab_bep, tab_tc = st.tabs([
-            "📋 1. Điểm danh 196 HS & Báo cơm Live",
-            "🏢 2. Ký túc xá & Thi đua phòng ở 5S",
-            "🍳 3. Bếp ăn, Dinh dưỡng & Kiểm thực ATTP",
-            "💳 4. Thu tiền ăn & Mã VietQR tự động"
-        ])
+    # Đường dẫn dữ liệu (ưu tiên thư mục gốc BASE_DIR để luôn đồng bộ live)
+    f_hs_live = os.path.join(BASE_DIR, "danh_sach_hoc_sinh_thuc_te.csv")
+    if not os.path.exists(f_hs_live):
+        f_hs_live = os.path.join(dir_nam, "danh_sach_hoc_sinh_thuc_te.csv")
 
-        # --- TAB 1: ĐIỂM DANH 196 HỌC SINH & BÁO CƠM LIVE ---
-        with tab_dd:
-            f_hs_live = os.path.join(BASE_DIR, "danh_sach_hoc_sinh_thuc_te.csv")
-            if os.path.exists(f_hs_live):
-                try:
-                    df_hs_live = pd.read_csv(f_hs_live, encoding='utf-8-sig').fillna("")
-                except Exception:
-                    df_hs_live = pd.DataFrame()
-            else:
-                df_hs_live = pd.DataFrame()
+    f_xin_ve = os.path.join(BASE_DIR, "lich_su_xin_ve.csv")
+    f_tdon = os.path.join(BASE_DIR, "thuc_don_tuan.csv")
+    f_kt = os.path.join(BASE_DIR, "nhat_ky_kiem_thuc.csv")
+    f_dg_an = os.path.join(BASE_DIR, "danh_gia_bua_an_ban_tru.csv")
+    f_p_5s = os.path.join(BASE_DIR, "cham_diem_thi_dua_phong.csv")
+    f_nk_5s = os.path.join(BASE_DIR, "nhat_ky_thi_dua_phong_5s.csv")
+    f_thu_an = os.path.join(BASE_DIR, "so_thu_tien_an_ban_tru.csv")
 
-            if not df_hs_live.empty:
-                tong_hs = len(df_hs_live)
-                an_trua_c = len(df_hs_live[df_hs_live["GĐ1: Ăn trưa"].astype(str).str.lower().isin(["true", "1", "có"])]) if "GĐ1: Ăn trưa" in df_hs_live.columns else tong_hs
-                an_toi_c = len(df_hs_live[df_hs_live["Ăn tối"].astype(str).str.lower().isin(["true", "1", "có"])]) if "Ăn tối" in df_hs_live.columns else tong_hs
-                nghi_phong_c = len(df_hs_live[df_hs_live["GĐ2: Phòng nghỉ"].astype(str).str.lower().isin(["true", "1", "có"])]) if "GĐ2: Phòng nghỉ" in df_hs_live.columns else tong_hs
+    # Đọc danh sách 196 học sinh bán trú
+    df_hs_live = pd.DataFrame()
+    if os.path.exists(f_hs_live):
+        try:
+            df_hs_live = pd.read_csv(f_hs_live, encoding="utf-8-sig", dtype=str).fillna("")
+        except Exception:
+            df_hs_live = pd.DataFrame()
 
-                m_col1, m_col2, m_col3, m_col4 = st.columns(4)
-                m_col1.metric("👥 Tổng HS Bán trú", f"{tong_hs} HS", "100% Nội trú")
-                m_col2.metric("🍚 Báo ăn trưa hôm nay", f"{an_trua_c} suất", "Nhà bếp nấu đủ")
-                m_col3.metric("🍲 Báo ăn tối hôm nay", f"{an_toi_c} suất", "Chuẩn bị lúc 16h30")
-                m_col4.metric("🛏️ Nghỉ trưa KTX", f"{nghi_phong_c} HS", "12 Phòng KTX")
+    if not df_hs_live.empty:
+        for col_req, def_v in [
+            ("Mã HS", ""), ("Họ và tên", ""), ("Giới tính", ""), ("Khối", ""), ("Lớp", ""),
+            ("Dãy nhà", ""), ("Phòng", ""), ("Giường", ""), ("Chức vụ phòng", "Thành viên"),
+            ("Chính sách NĐ116", "Có"), ("GĐ1: Ăn trưa", False), ("Ăn tối", False),
+            ("GĐ2: Phòng nghỉ", False), ("Trạng thái", "Chờ điểm danh ⏳"),
+            ("SĐT Phụ huynh", ""), ("SĐT Học sinh", ""), ("Ghi chú nề nếp", ""), ("Đã điểm danh", False)
+        ]:
+            if col_req not in df_hs_live.columns:
+                df_hs_live[col_req] = def_v
+        for bcol in ["GĐ1: Ăn trưa", "Ăn tối", "GĐ2: Phòng nghỉ", "Đã điểm danh"]:
+            df_hs_live[bcol] = df_hs_live[bcol].apply(_bt7_to_bool)
 
-                col_f1, col_f2, col_f3, col_f4 = st.columns(4)
-                with col_f1:
-                    khoi_opts = ["Tất cả khối"] + sorted(list(df_hs_live["Khối"].dropna().unique())) if "Khối" in df_hs_live.columns else ["Tất cả khối"]
-                    sel_khoi = st.selectbox("Lọc theo Khối:", khoi_opts, key="dd_filter_khoi")
-                with col_f2:
-                    lop_opts = ["Tất cả lớp"] + sorted(list(df_hs_live["Lớp"].dropna().unique())) if "Lớp" in df_hs_live.columns else ["Tất cả lớp"]
-                    sel_lop = st.selectbox("Lọc theo Lớp:", lop_opts, key="dd_filter_lop")
-                with col_f3:
-                    phong_opts = ["Tất cả phòng"] + sorted(list(df_hs_live["Phòng"].dropna().unique())) if "Phòng" in df_hs_live.columns else ["Tất cả phòng"]
-                    sel_phong = st.selectbox("Lọc theo Phòng KTX:", phong_opts, key="dd_filter_phong")
-                with col_f4:
-                    search_ten = st.text_input("🔍 Tìm tên hoặc Mã HS:", "", key="dd_search_ten")
+    tong_hs = len(df_hs_live)
+    so_phong_ktx = df_hs_live["Phòng"].nunique() if not df_hs_live.empty and "Phòng" in df_hs_live.columns else 19
+    so_hs_nam = int((df_hs_live["Dãy nhà"] == "Dãy Nam").sum()) if not df_hs_live.empty else 89
+    so_hs_nu = int((df_hs_live["Dãy nhà"] == "Dãy Nữ").sum()) if not df_hs_live.empty else 107
+    an_trua_c = int(df_hs_live["GĐ1: Ăn trưa"].sum()) if not df_hs_live.empty else 0
+    an_toi_c = int(df_hs_live["Ăn tối"].sum()) if not df_hs_live.empty else 0
+    nghi_phong_c = int(df_hs_live["GĐ2: Phòng nghỉ"].sum()) if not df_hs_live.empty else 0
+    vang_trua_c = max(0, tong_hs - an_trua_c)
 
-                df_filtered = df_hs_live.copy()
-                if sel_khoi != "Tất cả khối" and "Khối" in df_filtered.columns:
-                    df_filtered = df_filtered[df_filtered["Khối"] == sel_khoi]
-                if sel_lop != "Tất cả lớp" and "Lớp" in df_filtered.columns:
-                    df_filtered = df_filtered[df_filtered["Lớp"] == sel_lop]
-                if sel_phong != "Tất cả phòng" and "Phòng" in df_filtered.columns:
-                    df_filtered = df_filtered[df_filtered["Phòng"] == sel_phong]
-                if search_ten.strip() and "Họ và tên" in df_filtered.columns:
-                    kw = search_ten.strip().lower()
-                    df_filtered = df_filtered[
-                        df_filtered["Họ và tên"].str.lower().str.contains(kw) |
-                        df_filtered["Mã HS"].str.lower().str.contains(kw)
-                    ]
+    # =========================================================================
+    # THƯ MỤC 1: 🛏️ ĐIỂM DANH KTX 196 HỌC SINH & BÁO CƠM LIVE (#diem-danh-ktx-196)
+    # =========================================================================
+    st_html(f"""
+    <div id="ban-tru-ktx"></div>
+    <div id="diem-danh-ktx-196" class="section-banner-title">
+        <h3><span>🛏️</span> 1. ĐIỂM DANH KTX {tong_hs} HỌC SINH & BÁO CƠM LIVE</h3>
+        <span class="section-banner-subtitle">{thu_nay}, ngày {ngay_str} · {so_phong_ktx} Phòng KTX (Dãy Nam: {so_hs_nam} HS · Dãy Nữ: {so_hs_nu} HS)</span>
+    </div>
+    """)
 
-                st.markdown(f"**Danh sách học sinh bán trú hiển thị:** `{len(df_filtered)}` / `{tong_hs}` học sinh")
-                cols_view = [c for c in ["Mã HS", "Họ và tên", "Lớp", "Phòng", "Giường", "GĐ1: Ăn trưa", "Ăn tối", "GĐ2: Phòng nghỉ", "Trạng thái", "SĐT Phụ huynh"] if c in df_filtered.columns]
-                st.dataframe(df_filtered[cols_view], use_container_width=True, hide_index=True)
+    # 4 Thẻ chỉ số trực tiếp (Live)
+    m_col1, m_col2, m_col3, m_col4 = st.columns(4)
+    m_col1.metric("👥 Tổng HS Bán trú", f"{tong_hs} HS", f"{so_phong_ktx} Phòng KTX (Nam {so_hs_nam} · Nữ {so_hs_nu})")
+    m_col2.metric("🍚 Suất Ăn Trưa Hôm Nay", f"{an_trua_c} / {tong_hs}", f"Cắt/chờ: {vang_trua_c} suất")
+    m_col3.metric("🍛 Suất Ăn Tối Hôm Nay", f"{an_toi_c} / {tong_hs}", "Chốt trước 16h30")
+    m_col4.metric("🛏️ Có Mặt Nghỉ Phòng", f"{nghi_phong_c} / {tong_hs}", "Kiểm diện 4 khung giờ")
 
-                col_btn_a, col_btn_b = st.columns([1, 1])
-                with col_btn_a:
-                    if st.button("💾 Gửi báo cáo quân số ăn thực tế cho Nhà bếp", key="btn_gui_bao_cao_bep", type="primary", use_container_width=True):
-                        st.success(f"✅ Đã gửi thành công lệnh báo cơm trưa ({an_trua_c} suất) và cơm tối ({an_toi_c} suất) sang Tổ Cấp dưỡng!")
-                with col_btn_b:
-                    csv_export = df_filtered.to_csv(index=False, encoding='utf-8-sig').encode('utf-8-sig')
-                    st.download_button(
-                        label="📥 Xuất danh sách học sinh (Excel / CSV)",
-                        data=csv_export,
-                        file_name=f"diem_danh_ban_tru_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
-                        mime="text/csv",
-                        use_container_width=True
-                    )
-            else:
-                st.info("Chưa có dữ liệu danh sách học sinh bán trú.")
+    if not df_hs_live.empty:
+        # Bộ lọc nhanh học sinh KTX
+        col_f1, col_f2, col_f3, col_f4, col_f5 = st.columns([1, 1, 1, 1.1, 1.5])
+        with col_f1:
+            day_opts = ["Tất cả dãy"] + sorted([x for x in df_hs_live["Dãy nhà"].unique() if str(x).strip()])
+            sel_day = st.selectbox("Dãy nhà:", day_opts, key="bt7_dd_day")
+        with col_f2:
+            khoi_opts = ["Tất cả khối"] + sorted([x for x in df_hs_live["Khối"].unique() if str(x).strip()])
+            sel_khoi = st.selectbox("Khối:", khoi_opts, key="bt7_dd_khoi")
+        with col_f3:
+            lop_opts = ["Tất cả lớp"] + sorted([x for x in df_hs_live["Lớp"].unique() if str(x).strip()])
+            sel_lop = st.selectbox("Lớp:", lop_opts, key="bt7_dd_lop")
+        with col_f4:
+            phong_opts = ["Tất cả phòng"] + sorted([x for x in df_hs_live["Phòng"].unique() if str(x).strip()])
+            sel_phong = st.selectbox("Phòng KTX:", phong_opts, key="bt7_dd_phong")
+        with col_f5:
+            search_ten = st.text_input("🔍 Tìm tên hoặc Mã HS:", "", placeholder="VD: Bàn Hải Phong, HSN-001...", key="bt7_dd_search")
 
-        # --- TAB 2: KÝ TÚC XÁ & THI ĐUA PHÒNG Ở 5S ---
-        with tab_ktx:
-            f_p_5s = os.path.join(BASE_DIR, "cham_diem_thi_dua_phong.csv")
-            if os.path.exists(f_p_5s):
-                try:
-                    df_phong_5s = pd.read_csv(f_p_5s, encoding='utf-8-sig').fillna("")
-                except Exception:
-                    df_phong_5s = pd.DataFrame()
-            else:
-                df_phong_5s = pd.DataFrame()
+        df_filtered = df_hs_live.copy()
+        if sel_day != "Tất cả dãy":
+            df_filtered = df_filtered[df_filtered["Dãy nhà"] == sel_day]
+        if sel_khoi != "Tất cả khối":
+            df_filtered = df_filtered[df_filtered["Khối"] == sel_khoi]
+        if sel_lop != "Tất cả lớp":
+            df_filtered = df_filtered[df_filtered["Lớp"] == sel_lop]
+        if sel_phong != "Tất cả phòng":
+            df_filtered = df_filtered[df_filtered["Phòng"] == sel_phong]
+        if search_ten.strip():
+            kw = search_ten.strip().lower()
+            df_filtered = df_filtered[
+                df_filtered["Họ và tên"].astype(str).str.lower().str.contains(kw, na=False) |
+                df_filtered["Mã HS"].astype(str).str.lower().str.contains(kw, na=False)
+            ]
 
-            ds_phong_all = sorted(list(df_phong_5s["Phòng"].dropna().unique())) if not df_phong_5s.empty and "Phòng" in df_phong_5s.columns else [f"Phòng {p}" for p in [201, 202, 203, 204, 205, 206, 207, 208, 301, 302, 303, 304, 305, 306, 307, 308]]
+        # Thanh công cụ 1-Chạm báo cơm & in phiếu A4
+        c_act1, c_act2, c_act3, c_act4 = st.columns([1.3, 1.2, 1.3, 1.2])
+        with c_act1:
+            if st.button(f"🟢 Điểm danh ĐỦ 100% ({len(df_filtered)} HS)", type="primary", use_container_width=True, key="bt7_btn_dd_all"):
+                ds_ma = df_filtered["Mã HS"].tolist()
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "Đã điểm danh"] = True
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "GĐ1: Ăn trưa"] = True
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "Ăn tối"] = True
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "GĐ2: Phòng nghỉ"] = True
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "Trạng thái"] = "Tại trường"
+                _bt7_save_csv(df_hs_live, "danh_sach_hoc_sinh_thuc_te.csv", BASE_DIR, dir_nam)
+                st.session_state.ds_hoc_sinh_live = df_hs_live.to_dict("records")
+                st.success(f"✅ Đã điểm danh CÓ MẶT & BÁO CƠM ĐỦ cho {len(ds_ma)} học sinh!")
+                st.rerun()
 
-            is_student = (role_curr == "Học sinh")
-            user_assigned_room = None
-            if is_student:
-                for p_str in ds_phong_all:
-                    if p_str.lower() in chuc_danh_curr.lower() or p_str.lower() in str(ma_lk_curr).lower():
-                        user_assigned_room = p_str
-                        break
-                if not user_assigned_room:
-                    user_assigned_room = "Phòng 301"
+        with c_act2:
+            if st.button("🔄 Đặt lại Chờ điểm danh", use_container_width=True, key="bt7_btn_dd_reset"):
+                ds_ma = df_filtered["Mã HS"].tolist()
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "Đã điểm danh"] = False
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "GĐ1: Ăn trưa"] = False
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "Ăn tối"] = False
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "GĐ2: Phòng nghỉ"] = False
+                df_hs_live.loc[df_hs_live["Mã HS"].isin(ds_ma), "Trạng thái"] = "Chờ điểm danh ⏳"
+                _bt7_save_csv(df_hs_live, "danh_sach_hoc_sinh_thuc_te.csv", BASE_DIR, dir_nam)
+                st.session_state.ds_hoc_sinh_live = df_hs_live.to_dict("records")
+                st.info(f"🔄 Đã đặt lại trạng thái đầu ngày cho {len(ds_ma)} học sinh.")
+                st.rerun()
 
-            c_ktx_top1, c_ktx_top2 = st.columns([1, 1.5])
-            with c_ktx_top1:
-                st.markdown("#### 🏢 Chọn Phòng KTX Chấm Điểm")
-                if is_student and user_assigned_room:
-                    st.info(f"🔒 **Phân quyền Học sinh:** Bạn là Trưởng phòng `{user_assigned_room}`. Hệ thống tự động khóa quyền chấm chỉ dành riêng cho phòng của bạn.")
-                    phong_duoc_chon = user_assigned_room
-                else:
-                    st.caption("Ban Giám hiệu / Quản nhiệm KTX có toàn quyền chọn và chấm điểm tất cả 12 phòng:")
-                    phong_duoc_chon = st.selectbox("Chọn phòng KTX cần đánh giá:", ds_phong_all, key="sb_phong_5s_sel")
+        with c_act3:
+            csv_dd_export = df_filtered.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig")
+            st.download_button(
+                label=f"📥 Xuất DS Báo Cơm ({ngay_hom_nay.strftime('%d/%m')})",
+                data=csv_dd_export,
+                file_name=f"diem_danh_bao_com_ktx_{ngay_hom_nay.strftime('%Y%m%d')}.csv",
+                mime="text/csv",
+                use_container_width=True,
+                key="bt7_btn_dl_dd"
+            )
 
-                s1 = st.slider("1. Sàng lọc (Đồ dùng cá nhân gọn gàng, không có rác thừa):", 0, 20, 20, key="slider_s1")
-                s2 = st.slider("2. Sắp xếp (Chăn màn vuông góc chuẩn quân đội, giày dép trên giá):", 0, 20, 20, key="slider_s2")
-                s3 = st.slider("3. Sạch sẽ (Sàn phòng, hành lang, khu vệ sinh khô ráo sạch sẽ):", 0, 20, 19, key="slider_s3")
-                s4 = st.slider("4. Săn sóc (Bảo quản tài sản công: giường, quạt, đèn điện):", 0, 20, 20, key="slider_s4")
-                s5 = st.slider("5. Sẵn sàng (Tắt điện đúng 21h30, không ồn ào, tự giác nội quy):", 0, 20, 20, key="slider_s5")
+        with c_act4:
+            xem_phieu_a4 = st.checkbox("📄 Xem Phiếu Báo Cơm A4", value=False, key="bt7_ck_phieu_a4")
 
-                tong_diem_5s = s1 + s2 + s3 + s4 + s5
-                xep_loai_str = "⭐⭐⭐ Xuất sắc" if tong_diem_5s >= 95 else ("⭐⭐ Tốt" if tong_diem_5s >= 85 else "⭐ Cần cải thiện")
-                st.metric("Tổng điểm 5S hôm nay:", f"{tong_diem_5s} / 100 điểm", xep_loai_str)
-
-                ghi_chu_5s = st.text_input("Ghi chú nề nếp phòng (nếu có):", "", key="txt_note_5s")
-                if st.button(f"💾 Lưu điểm thi đua {phong_duoc_chon}", type="primary", use_container_width=True, key="btn_save_5s"):
-                    f_nk_5s = os.path.join(BASE_DIR, "nhat_ky_thi_dua_phong_5s.csv")
-                    row_5s = {
-                        "Ngày": datetime.now().strftime("%d/%m/%Y"),
-                        "Phòng": phong_duoc_chon,
-                        "S1": s1, "S2": s2, "S3": s3, "S4": s4, "S5": s5,
-                        "Tổng điểm": tong_diem_5s,
-                        "Xếp loại": xep_loai_str,
-                        "Người chấm": u_curr.get("fullname", "Cán bộ chấm"),
-                        "Ghi chú": ghi_chu_5s
-                    }
-                    df_new_5s = pd.DataFrame([row_5s])
-                    if os.path.exists(f_nk_5s):
-                        df_new_5s.to_csv(f_nk_5s, mode='a', header=False, index=False, encoding='utf-8-sig')
-                    else:
-                        df_new_5s.to_csv(f_nk_5s, index=False, encoding='utf-8-sig')
-                    st.success(f"🎉 Đã lưu thành công đánh giá 5S cho **{phong_duoc_chon}**: **{tong_diem_5s}/100 điểm** ({xep_loai_str})!")
-
-            with c_ktx_top2:
-                st.markdown("#### 🏆 Bảng Xếp Hạng Thi Đua 12 Phòng KTX Tuần Này")
-                if not df_phong_5s.empty:
-                    st.dataframe(df_phong_5s, use_container_width=True, hide_index=True)
-                else:
-                    st.info("Chưa có danh sách phòng.")
-                
-                st.markdown("""
-                <div style="background:#F0FDFA; border:1px solid #CCFBF1; border-radius:10px; padding:12px; font-size:12px; margin-top:10px;">
-                    <b style="color:#0D5C75;">📌 TIÊU CHÍ 5S KÝ TÚC XÁ THPT SỐ 2 BẢO YÊN:</b><br>
-                    • <b>Sàng lọc (20đ):</b> Đồ dùng cá nhân ngăn nắp, loại bỏ rác thải hàng ngày.<br>
-                    • <b>Sắp xếp (20đ):</b> Chăn màn gấp vuông vức mép giường, giày dép xếp đúng giá quy định.<br>
-                    • <b>Sạch sẽ (20đ):</b> Quét dọn phòng 2 lần/ngày, bồn rửa và nhà vệ sinh luôn khô thoáng.<br>
-                    • <b>Săn sóc (20đ):</b> Kiểm tra bóng điện, quạt trần, ổ cắm an toàn tuyệt đối.<br>
-                    • <b>Sẵn sàng (20đ):</b> Đúng 21h30 toàn bộ 12 phòng tắt điện, đi ngủ đúng giờ, giữ trật tự.
+        # Mẫu in phiếu báo cơm 3 bên chuẩn A4
+        if xem_phieu_a4:
+            df_cat = df_hs_live[(~df_hs_live["GĐ1: Ăn trưa"]) | (~df_hs_live["Ăn tối"])]
+            so_cat_trua = max(0, tong_hs - an_trua_c)
+            so_cat_toi = max(0, tong_hs - an_toi_c)
+            st_html(f"""
+            <div style="background:white; border:2px solid #0D5C75; border-radius:12px; padding:20px 24px; margin:10px 0 16px 0; font-family:'Times New Roman', serif; color:#0F172A; box-shadow:0 4px 12px rgba(13,92,117,0.08);">
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:10px;">
+                    <div style="text-align:center;">
+                        SỞ GD&ĐT LÀO CAI<br><b>TRƯỜNG THPT SỐ 2 BẢO YÊN</b><br><u>TỔ QUẢN NHIỆM & BÁN TRÚ</u>
+                    </div>
+                    <div style="text-align:center;">
+                        <b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><u>Độc lập - Tự do - Hạnh phúc</u><br><i>Bảo Yên, ngày {ngay_str}</i>
+                    </div>
                 </div>
-                """, unsafe_allow_html=True)
+                <h4 style="text-align:center; color:#0D5C75; margin:8px 0 12px 0;">PHIẾU CHỐT QUÂN SỐ & BÁO CƠM BÁN TRÚ HẰNG NGÀY</h4>
+                <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:12px;">
+                    <tr style="background:#F1F5F9;">
+                        <th style="border:1px solid #CBD5E1; padding:7px; text-align:left;">Chỉ tiêu báo cơm</th>
+                        <th style="border:1px solid #CBD5E1; padding:7px; text-align:center;">Bữa Trưa</th>
+                        <th style="border:1px solid #CBD5E1; padding:7px; text-align:center;">Bữa Tối</th>
+                        <th style="border:1px solid #CBD5E1; padding:7px; text-align:center;">Ghi chú</th>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #CBD5E1; padding:6px;"><b>1. Tổng sĩ số học sinh bán trú</b></td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center;"><b>{tong_hs} HS</b></td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center;"><b>{tong_hs} HS</b></td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center;">{so_phong_ktx} phòng KTX</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #CBD5E1; padding:6px; color:#15803D;"><b>2. Số suất ăn thực tế (Bếp nấu)</b></td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center; color:#15803D; font-weight:bold;">{an_trua_c} suất</td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center; color:#15803D; font-weight:bold;">{an_toi_c} suất</td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center;">Xuất kho nấu đủ</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #CBD5E1; padding:6px; color:#DC2626;"><b>3. Số suất cắt / chưa điểm danh</b></td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center; color:#DC2626; font-weight:bold;">{so_cat_trua} suất</td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center; color:#DC2626; font-weight:bold;">{so_cat_toi} suất</td>
+                        <td style="border:1px solid #CBD5E1; padding:6px; text-align:center;">Khấu trừ theo quy định</td>
+                    </tr>
+                </table>
+                <div style="display:flex; justify-content:space-between; text-align:center; font-size:12.5px; margin-top:18px;">
+                    <div style="width:32%;"><b>ĐẠI DIỆN NHÀ BẾP</b><br><i>(Ký nhận số suất)</i><br><br><br><b>Tổ Cấp Dưỡng</b></div>
+                    <div style="width:32%;"><b>GV TRỰC QUẢN NHIỆM</b><br><i>(Người lập phiếu)</i><br><br><br><b>{fullname_curr}</b></div>
+                    <div style="width:32%;"><b>BAN GIÁM HIỆU</b><br><i>(Ký phê duyệt)</i><br><br><br><b>Hiệu Trưởng / PHT</b></div>
+                </div>
+            </div>
+            """)
 
-        # --- TAB 3: BẾP ĂN, DINH DƯỠNG & KIỂM THỰC ATTP ---
-        with tab_bep:
-            f_kt = os.path.join(BASE_DIR, "nhat_ky_kiem_thuc.csv")
-            if os.path.exists(f_kt):
-                try:
-                    df_kt_live = pd.read_csv(f_kt, encoding='utf-8-sig').fillna("")
-                except Exception:
-                    df_kt_live = pd.DataFrame()
-            else:
-                df_kt_live = pd.DataFrame()
+        # Bảng điểm danh tương tác trực tiếp (st.data_editor)
+        st.markdown(f"##### 📋 Bảng Điểm Danh Tương Tác Trực Tiếp ({len(df_filtered)} / {tong_hs} học sinh — Tích chọn trực tiếp và bấm Lưu)")
+        cols_dd_edit = [c for c in ["Mã HS", "Phòng", "Giường", "Họ và tên", "Lớp", "GĐ1: Ăn trưa", "Ăn tối", "GĐ2: Phòng nghỉ", "Trạng thái", "SĐT Phụ huynh", "Ghi chú nề nếp"] if c in df_filtered.columns]
+        edited_dd = st.data_editor(
+            df_filtered[cols_dd_edit],
+            use_container_width=True,
+            hide_index=True,
+            height=340,
+            key="bt7_editor_dd_live",
+            disabled=["Mã HS", "Phòng", "Giường", "Họ và tên", "Lớp", "SĐT Phụ huynh"],
+            column_config={
+                "Mã HS": st.column_config.TextColumn("Mã HS", width="small"),
+                "Phòng": st.column_config.TextColumn("Phòng", width="small"),
+                "Giường": st.column_config.TextColumn("Giường", width="small"),
+                "Họ và tên": st.column_config.TextColumn("Họ và tên", width="medium"),
+                "Lớp": st.column_config.TextColumn("Lớp", width="small"),
+                "GĐ1: Ăn trưa": st.column_config.CheckboxColumn("🍚 Ăn Trưa"),
+                "Ăn tối": st.column_config.CheckboxColumn("🍛 Ăn Tối"),
+                "GĐ2: Phòng nghỉ": st.column_config.CheckboxColumn("🛏️ Phòng Nghỉ"),
+                "Trạng thái": st.column_config.SelectboxColumn("Trạng thái", options=[
+                    "Tại trường", "Chờ điểm danh ⏳", "Xin về nhà", "Ốm tại phòng Y tế", "Vắng có phép", "Vắng không phép 🚨"
+                ]),
+                "Ghi chú nề nếp": st.column_config.TextColumn("Ghi chú", width="medium"),
+            }
+        )
 
-            c_bep1, c_bep2 = st.columns([1, 1.2])
-            with c_bep1:
-                st.markdown("#### 📋 Ghi Nhật Ký Kiểm Thực 3 Bước (QĐ 1246/QĐ-BYT)")
-                bua_kt = st.selectbox("Bữa ăn kiểm thực:", ["Bữa trưa", "Bữa tối", "Bữa sáng"], key="sb_bua_kt")
-                ten_tp = st.text_input("Tên món ăn / Thực phẩm kiểm nghiệm:", "Thịt lợn nạc vai, Trứng gà đỏ, Rau bắp cải", key="txt_ten_tp")
-                nguon_goc = st.text_input("Nguồn gốc xuất xứ:", "Hợp tác xã nông sản sạch Bảo Yên (Có hóa đơn kiểm dịch)", key="txt_nguon_goc")
-                b1_check = st.checkbox("✅ Bước 1: Kiểm tra trước nhập (Cảm quan tươi ngon, bao bì nguyên vẹn, còn hạn dùng)", value=True, key="cb_b1")
-                b2_check = st.checkbox("✅ Bước 2: Kiểm tra khi chế biến (Nấu chín kỹ >100°C, dụng cụ chế biến sạch sẽ, nguồn nước đạt chuẩn)", value=True, key="cb_b2")
-                b3_check = st.checkbox("✅ Bước 3: Kiểm tra trước khi ăn & Đã lưu mẫu 24 giờ vào hộp inox vô trùng tủ mát 2-8°C", value=True, key="cb_b3")
-                
-                if st.button("💾 Ghi nhật ký kiểm thực ATTP hôm nay", type="primary", use_container_width=True, key="btn_save_kt"):
+        c_save_dd1, c_save_dd2 = st.columns([1.4, 1.6])
+        with c_save_dd1:
+            if st.button("💾 Lưu Điểm Danh & Gửi Quân Số Cho Nhà Bếp", type="primary", use_container_width=True, key="bt7_btn_save_dd"):
+                for _, r_ed in edited_dd.iterrows():
+                    ma_r = r_ed["Mã HS"]
+                    mask_r = df_hs_live["Mã HS"] == ma_r
+                    df_hs_live.loc[mask_r, "GĐ1: Ăn trưa"] = bool(r_ed["GĐ1: Ăn trưa"])
+                    df_hs_live.loc[mask_r, "Ăn tối"] = bool(r_ed["Ăn tối"])
+                    df_hs_live.loc[mask_r, "GĐ2: Phòng nghỉ"] = bool(r_ed["GĐ2: Phòng nghỉ"])
+                    df_hs_live.loc[mask_r, "Trạng thái"] = str(r_ed["Trạng thái"])
+                    df_hs_live.loc[mask_r, "Ghi chú nề nếp"] = str(r_ed["Ghi chú nề nếp"])
+                    df_hs_live.loc[mask_r, "Đã điểm danh"] = True
+                _bt7_save_csv(df_hs_live, "danh_sach_hoc_sinh_thuc_te.csv", BASE_DIR, dir_nam)
+                st.session_state.ds_hoc_sinh_live = df_hs_live.to_dict("records")
+                st.success(f"🎉 Đã lưu điểm danh thành công! Tổng chốt: **{int(df_hs_live['GĐ1: Ăn trưa'].sum())} suất trưa** · **{int(df_hs_live['Ăn tối'].sum())} suất tối**.")
+                st.rerun()
+
+        # Tiện ích mở rộng cho Thư mục 1: Đơn xin về/Cắt cơm & Thống kê Khối/Dãy
+        c_ext1, c_ext2 = st.columns(2)
+        with c_ext1:
+            with st.expander("📝 Quản Lý Đơn Xin Về / Báo Cắt Cơm Nhanh", expanded=False):
+                df_xv = pd.read_csv(f_xin_ve, encoding="utf-8-sig").fillna("") if os.path.exists(f_xin_ve) else pd.DataFrame(columns=["Thời gian", "Mã HS", "Họ và tên", "Lớp", "Phòng", "Hình thức", "Lý do", "Người đón / SĐT", "Người duyệt", "Trạng thái"])
+                if not df_xv.empty:
+                    st.dataframe(df_xv[["Thời gian", "Họ và tên", "Lớp", "Hình thức", "Lý do", "Trạng thái"]], use_container_width=True, hide_index=True, height=150)
+                hs_xv_opts = [f"{r['Mã HS']} - {r['Họ và tên']} ({r['Lớp']} - {r['Phòng']})" for _, r in df_hs_live.iterrows()]
+                sel_hs_xv = st.selectbox("Chọn học sinh xin về / cắt cơm:", hs_xv_opts, key="bt7_xv_hs")
+                c_xv_a, c_xv_b = st.columns(2)
+                with c_xv_a:
+                    ht_xv = st.selectbox("Hình thức:", ["Xin về nhà & Cắt cơm", "Nghỉ ăn bữa trưa", "Nghỉ ăn bữa tối", "Báo xuống trường"], key="bt7_xv_ht")
+                with c_xv_b:
+                    nd_xv = st.text_input("Người đón / SĐT:", placeholder="Bố/Mẹ đón - SĐT...", key="bt7_xv_nd")
+                ld_xv = st.text_input("Lý do:", placeholder="VD: Về cuối tuần / Khám bệnh...", key="bt7_xv_ld")
+                if st.button("✅ Duyệt & Tự Động Cập Nhật Suất Ăn", use_container_width=True, key="bt7_btn_save_xv"):
+                    ma_xv = sel_hs_xv.split(" - ")[0].strip()
+                    row_hs_xv = df_hs_live[df_hs_live["Mã HS"] == ma_xv].iloc[0]
+                    new_xv = {
+                        "Thời gian": datetime.now().strftime("%d/%m/%Y %H:%M"),
+                        "Mã HS": ma_xv, "Họ và tên": row_hs_xv["Họ và tên"],
+                        "Lớp": row_hs_xv["Lớp"], "Phòng": row_hs_xv["Phòng"],
+                        "Hình thức": ht_xv, "Lý do": ld_xv or "Gia đình xin phép",
+                        "Người đón / SĐT": nd_xv or row_hs_xv.get("SĐT Phụ huynh", ""),
+                        "Người duyệt": fullname_curr,
+                        "Trạng thái": "Đã xuống trường" if "xuống trường" in ht_xv.lower() else "Đã duyệt (Cắt cơm)"
+                    }
+                    df_xv = pd.concat([pd.DataFrame([new_xv]), df_xv], ignore_index=True)
+                    _bt7_save_csv(df_xv, "lich_su_xin_ve.csv", BASE_DIR, dir_nam)
+                    if "cắt cơm" in ht_xv.lower():
+                        df_hs_live.loc[df_hs_live["Mã HS"] == ma_xv, ["GĐ1: Ăn trưa", "Ăn tối", "GĐ2: Phòng nghỉ"]] = False
+                        df_hs_live.loc[df_hs_live["Mã HS"] == ma_xv, "Trạng thái"] = "Xin về nhà"
+                    elif "trưa" in ht_xv.lower():
+                        df_hs_live.loc[df_hs_live["Mã HS"] == ma_xv, "GĐ1: Ăn trưa"] = False
+                    elif "tối" in ht_xv.lower():
+                        df_hs_live.loc[df_hs_live["Mã HS"] == ma_xv, "Ăn tối"] = False
+                    elif "xuống trường" in ht_xv.lower():
+                        df_hs_live.loc[df_hs_live["Mã HS"] == ma_xv, ["GĐ1: Ăn trưa", "Ăn tối", "GĐ2: Phòng nghỉ"]] = True
+                        df_hs_live.loc[df_hs_live["Mã HS"] == ma_xv, "Trạng thái"] = "Tại trường"
+                    _bt7_save_csv(df_hs_live, "danh_sach_hoc_sinh_thuc_te.csv", BASE_DIR, dir_nam)
+                    st.success(f"✅ Đã duyệt '{ht_xv}' cho em **{row_hs_xv['Họ và tên']}** và cập nhật quân số bếp!")
+                    st.rerun()
+
+        with c_ext2:
+            with st.expander("📊 Thống Kê Quân Số Theo Khối & Dãy Phòng", expanded=False):
+                tk_khoi = df_hs_live.groupby("Khối").agg(
+                    Si_so=("Mã HS", "count"),
+                    An_trua=("GĐ1: Ăn trưa", "sum"),
+                    An_toi=("Ăn tối", "sum"),
+                    Nghi_phong=("GĐ2: Phòng nghỉ", "sum")
+                ).reset_index()
+                tk_khoi.columns = ["Khối lớp", "Sĩ số", "Ăn trưa", "Ăn tối", "Nghỉ KTX"]
+                st.dataframe(tk_khoi, use_container_width=True, hide_index=True)
+
+                tk_day = df_hs_live.groupby("Dãy nhà").agg(
+                    So_phong=("Phòng", "nunique"),
+                    Si_so=("Mã HS", "count"),
+                    An_trua=("GĐ1: Ăn trưa", "sum"),
+                    An_toi=("Ăn tối", "sum")
+                ).reset_index()
+                tk_day.columns = ["Khu vực", "Số phòng", "Sĩ số", "Ăn trưa", "Ăn tối"]
+                st.dataframe(tk_day, use_container_width=True, hide_index=True)
+    else:
+        st.info("Chưa có dữ liệu danh sách học sinh bán trú.")
+
+    # =========================================================================
+    # THƯ MỤC 2: 🍲 THỰC ĐƠN & KIỂM THỰC AN TOÀN BẾP (#thuc-don-kiem-thuc-bep)
+    # =========================================================================
+    st.markdown("<div style='margin-top: 32px;'></div>", unsafe_allow_html=True)
+    st_html(f"""
+    <div id="thuc-don-kiem-thuc-bep" class="section-banner-title">
+        <h3><span>🍲</span> 2. THỰC ĐƠN TUẦN & KIỂM THỰC AN TOÀN BẾP (QĐ 1246/QĐ-BYT)</h3>
+        <span class="section-banner-subtitle">Công Khai Dinh Dưỡng 4 Nhóm Chất · Kiểm Thực 3 Bước · Lưu Mẫu 24h & Đánh Giá Bữa Ăn Live</span>
+    </div>
+    """)
+
+    # Đọc thực đơn tuần
+    df_td = pd.DataFrame()
+    if os.path.exists(f_tdon):
+        try:
+            df_td = pd.read_csv(f_tdon, encoding="utf-8-sig").fillna("")
+        except Exception:
+            df_td = pd.DataFrame()
+
+    # Hiển thị thẻ Thực đơn hôm nay nổi bật
+    mon_hom_nay = "Sườn heo xào chua ngọt · Tôm rim mặn ngọt · Su su xào nấm · Canh sườn hầm củ quả · Thanh long"
+    trang_thai_td = "Đã phê duyệt"
+    if not df_td.empty and "Thứ" in df_td.columns:
+        df_match_thu = df_td[df_td["Thứ"].astype(str).str.strip().str.lower() == thu_nay.lower()]
+        r_td_show = df_match_thu.iloc[0] if not df_match_thu.empty else df_td.iloc[0]
+        thu_hien = r_td_show.get("Thứ", thu_nay)
+        mon_hom_nay = f"🍗 {r_td_show.get('Món chính 1', '')}  |  🍤 {r_td_show.get('Món chính 2', '')}  |  🥬 {r_td_show.get('Món rau', '')}  |  🥣 {r_td_show.get('Món canh', '')}  |  🍌 {r_td_show.get('Tráng miệng', '')}"
+        trang_thai_td = r_td_show.get("Trạng thái duyệt", "Đã phê duyệt")
+    else:
+        thu_hien = thu_nay
+
+    st_html(f"""
+    <div style="background:linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 100%); border:1.5px solid #A7F3D0; border-left:5px solid #059669; border-radius:10px; padding:12px 16px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:13px; font-weight:800; color:#065F46;">🍽️ THỰC ĐƠN BẾP ĂN HÔM NAY ({thu_hien.upper()} · {ngay_str})</span>
+            <span style="background:#059669; color:white; font-size:11px; font-weight:700; padding:2px 10px; border-radius:12px;">✅ {trang_thai_td}</span>
+        </div>
+        <div style="font-size:13px; color:#0F172A; font-weight:700; margin-top:6px; line-height:1.5;">
+            {mon_hom_nay}
+        </div>
+    </div>
+    """)
+
+    c_bep_l, c_bep_r = st.columns([1.25, 1])
+    with c_bep_l:
+        st.markdown("##### 🥗 Bảng Thực Đơn Tuần Chuẩn Dinh Dưỡng (Sửa trực tiếp & Phê duyệt)")
+        if not df_td.empty:
+            edited_td = st.data_editor(
+                df_td,
+                use_container_width=True,
+                hide_index=True,
+                height=245,
+                key="bt7_editor_thuc_don",
+                column_config={
+                    "Thứ": st.column_config.TextColumn("Thứ", width="small"),
+                    "Bữa ăn": st.column_config.TextColumn("Bữa", width="small"),
+                    "Trạng thái duyệt": st.column_config.SelectboxColumn("Phê duyệt", options=["Đã phê duyệt", "Chờ BGH duyệt", "Đề xuất mới"])
+                }
+            )
+            c_td_b1, c_td_b2 = st.columns(2)
+            with c_td_b1:
+                if st.button("💾 Lưu & Phê Duyệt Thực Đơn Tuần", type="primary", use_container_width=True, key="bt7_btn_save_td"):
+                    _bt7_save_csv(edited_td, "thuc_don_tuan.csv", BASE_DIR, dir_nam)
+                    st.success("✅ Đã lưu & công khai thực đơn tuần mới tới toàn bộ Phụ huynh và Học sinh!")
+                    st.rerun()
+            with c_td_b2:
+                st.download_button(
+                    label="📥 Xuất Thực Đơn Tuần (CSV)",
+                    data=edited_td.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                    file_name=f"thuc_don_ban_tru_{ngay_hom_nay.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                    key="bt7_btn_dl_td"
+                )
+        else:
+            st.info("Chưa có dữ liệu thực đơn tuần.")
+
+        # Sổ Nhật ký Kiểm thực 3 bước đã ghi
+        st.markdown("##### 📜 Sổ Nhật Ký Kiểm Thực 3 Bước & Lưu Mẫu 24h")
+        df_kt_live = pd.read_csv(f_kt, encoding="utf-8-sig").fillna("") if os.path.exists(f_kt) else pd.DataFrame()
+        if not df_kt_live.empty:
+            cols_kt_show = [c for c in ["Ngày", "Bữa ăn", "Tên món / Thực phẩm", "Khối lượng (kg)", "Nguồn gốc xuất xứ", "Lưu mẫu 24h (Bước 3)", "Người kiểm thực"] if c in df_kt_live.columns]
+            st.dataframe(df_kt_live[cols_kt_show], use_container_width=True, hide_index=True, height=220)
+            st.download_button(
+                label="📥 Xuất Sổ Kiểm Thực 3 Bước ATTP (CSV)",
+                data=df_kt_live.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                file_name=f"so_kiem_thuc_3_buoc_{ngay_hom_nay.strftime('%Y%m%d')}.csv",
+                mime="text/csv",
+                key="bt7_btn_dl_kt"
+            )
+        else:
+            st.info("Chưa có nhật ký kiểm thực.")
+
+    with c_bep_r:
+        st.markdown("##### 📋 Ghi Nhật Ký Kiểm Thực 3 Bước Hôm Nay")
+        with st.container(border=True):
+            c_kt_a, c_kt_b = st.columns(2)
+            with c_kt_a:
+                bua_kt = st.selectbox("Bữa ăn:", ["Bữa trưa", "Bữa tối", "Bữa sáng"], key="bt7_sb_bua_kt")
+            with c_kt_b:
+                kl_kt = st.text_input("Khối lượng (kg / suất):", "35", key="bt7_txt_kl_kt")
+            ten_tp = st.text_input("Tên món ăn / Thực phẩm kiểm nghiệm:", "Thịt lợn nạc vai, Trứng gà đỏ, Rau bắp cải sạch", key="bt7_txt_ten_tp")
+            nguon_goc = st.text_input("Nguồn gốc xuất xứ / Hóa đơn:", "HTX Nông sản sạch Bảo Yên (Có kiểm dịch thú y)", key="bt7_txt_ng_kt")
+            b1_check = st.checkbox("✅ Bước 1: Kiểm tra trước nhập (Tươi ngon, bao bì nguyên, còn hạn)", value=True, key="bt7_cb_b1")
+            b2_check = st.checkbox("✅ Bước 2: Kiểm tra chế biến (Nấu chín >100°C, nước sạch đạt chuẩn)", value=True, key="bt7_cb_b2")
+            b3_check = st.checkbox("✅ Bước 3: Kiểm tra trước khi ăn & Niêm phong lưu mẫu 24h (2–8°C)", value=True, key="bt7_cb_b3")
+
+            if st.button("💾 Ghi Sổ Kiểm Thực 3 Bước ATTP", type="primary", use_container_width=True, key="bt7_btn_save_kt"):
+                if ten_tp.strip():
                     new_kt_row = {
-                        "Ngày": datetime.now().strftime("%d/%m/%Y"),
+                        "Ngày": ngay_str,
                         "Bữa ăn": bua_kt,
-                        "Tên món / Thực phẩm": ten_tp,
-                        "Khối lượng (kg)": "35",
-                        "Nguồn gốc xuất xứ": nguon_goc,
+                        "Tên món / Thực phẩm": ten_tp.strip(),
+                        "Khối lượng (kg)": kl_kt.strip() or "30",
+                        "Nguồn gốc xuất xứ": nguon_goc.strip(),
                         "Hạn sử dụng": "Trong ngày",
                         "Kiểm tra cảm quan (Bước 1)": "Đạt chuẩn tươi sống" if b1_check else "Chưa đạt",
                         "Nhiệt độ chế biến (Bước 2)": "Nấu chín >100°C" if b2_check else "Chưa đạt",
                         "Lưu mẫu 24h (Bước 3)": "Đã niêm phong tủ mát 24h" if b3_check else "Chưa lưu",
-                        "Người kiểm thực": u_curr.get("fullname", "Cán bộ y tế / Cấp dưỡng"),
-                        "Ghi chú": "Đạt chuẩn an toàn vệ sinh thực phẩm 100%"
+                        "Người kiểm thực": fullname_curr,
+                        "Ghi chú": "Đạt chuẩn ATTP 100%" if (b1_check and b2_check and b3_check) else "Cần kiểm tra bổ sung"
                     }
-                    df_save_kt = pd.DataFrame([new_kt_row])
-                    if os.path.exists(f_kt):
-                        df_save_kt.to_csv(f_kt, mode='a', header=False, index=False, encoding='utf-8-sig')
-                    else:
-                        df_save_kt.to_csv(f_kt, index=False, encoding='utf-8-sig')
-                    st.success("✅ Đã ghi nhận thành công nhật ký kiểm thực 3 bước và lưu mẫu ATTP!")
-
-            with c_bep2:
-                st.markdown("#### 📜 Sổ Nhật Ký Kiểm Thực & Lưu Mẫu Đã Ghi")
-                if not df_kt_live.empty:
-                    cols_kt = [c for c in ["Ngày", "Bữa ăn", "Tên món / Thực phẩm", "Nguồn gốc xuất xứ", "Lưu mẫu 24h (Bước 3)", "Người kiểm thực"] if c in df_kt_live.columns]
-                    st.dataframe(df_kt_live[cols_kt], use_container_width=True, hide_index=True)
+                    df_kt_up = pd.concat([pd.DataFrame([new_kt_row]), df_kt_live], ignore_index=True) if not df_kt_live.empty else pd.DataFrame([new_kt_row])
+                    _bt7_save_csv(df_kt_up, "nhat_ky_kiem_thuc.csv", BASE_DIR, dir_nam)
+                    st.success("✅ Đã ghi nhận thành công Nhật ký kiểm thực 3 bước & Lưu mẫu 24h!")
+                    st.rerun()
                 else:
-                    st.info("Chưa có nhật ký kiểm thực.")
+                    st.warning("Vui lòng nhập tên thực phẩm / món ăn kiểm nghiệm.")
 
-                st.markdown("#### 🥗 Thực Đơn Tuần Chuẩn 4 Nhóm Chất")
-                if os.path.exists(f_tdon):
-                    try:
-                        df_td_show = pd.read_csv(f_tdon, encoding='utf-8-sig').fillna("")
-                        st.dataframe(df_td_show, use_container_width=True, hide_index=True)
-                    except Exception:
-                        st.info("Không thể đọc file thực đơn tuần.")
+        # Đánh giá bữa ăn trực tuyến từ HS & Phụ huynh
+        with st.expander("⭐ Phản Hồi & Đánh Giá Chất Lượng Bữa Ăn (Live HS & PH)", expanded=True):
+            df_dg = pd.read_csv(f_dg_an, encoding="utf-8-sig").fillna("") if os.path.exists(f_dg_an) else pd.DataFrame()
+            if not df_dg.empty:
+                so_tot = int((df_dg["Mức đánh giá"].astype(str) == "Tốt").sum()) if "Mức đánh giá" in df_dg.columns else 0
+                so_kha = int((df_dg["Mức đánh giá"].astype(str) == "Khá").sum()) if "Mức đánh giá" in df_dg.columns else 0
+                st.caption(f"📊 Tổng hợp: **{len(df_dg)} lượt góp ý** (🟢 Tốt: **{so_tot}** · 🟡 Khá: **{so_kha}**)")
+                cols_dg_v = [c for c in ["Ngày ăn", "Bữa ăn", "Mức đánh giá", "Nhận xét món ăn", "Người đánh giá"] if c in df_dg.columns]
+                st.dataframe(df_dg[cols_dg_v].head(8), use_container_width=True, hide_index=True, height=160)
+            c_dg1, c_dg2 = st.columns(2)
+            with c_dg1:
+                dg_bua = st.selectbox("Bữa ăn:", ["Bữa trưa", "Bữa tối"], key="bt7_dg_bua")
+            with c_dg2:
+                dg_muc = st.selectbox("Mức hài lòng:", ["Tốt", "Khá", "Cần cải thiện"], key="bt7_dg_muc")
+            dg_nx = st.text_input("Góp ý nhanh cho Nhà bếp:", placeholder="VD: Cơm nóng, canh ngon vừa miệng...", key="bt7_dg_nx")
+            if st.button("📨 Gửi Đánh Giá Bữa Ăn", use_container_width=True, key="bt7_btn_save_dg"):
+                if dg_nx.strip():
+                    new_dg = {
+                        "Mã đánh giá": f"DG-{ngay_hom_nay.strftime('%Y%m%d')}-{len(df_dg)+1:03d}",
+                        "Thời gian": datetime.now().strftime("%d/%m/%Y %H:%M"),
+                        "Ngày ăn": ngay_str, "Bữa ăn": dg_bua, "Mức đánh giá": dg_muc,
+                        "Nhận xét món ăn": dg_nx.strip(), "Người đánh giá": fullname_curr,
+                        "Vai trò": role_curr or "Thành viên", "Mã HS": ma_lk_curr, "Lớp": "", "Phòng KTX": "", "Tên đăng nhập": u_curr.get("username", "")
+                    }
+                    df_dg_up = pd.concat([pd.DataFrame([new_dg]), df_dg], ignore_index=True) if not df_dg.empty else pd.DataFrame([new_dg])
+                    _bt7_save_csv(df_dg_up, "danh_gia_bua_an_ban_tru.csv", BASE_DIR, dir_nam)
+                    st.success("🌟 Cảm ơn góp ý! Phản hồi đã gửi ngay tới Tổ Cấp dưỡng & BGH.")
+                    st.rerun()
 
-        # --- TAB 4: THU TIỀN ĂN & MÃ VIETQR TỰ ĐỘNG ---
-        with tab_tc:
-            c_qr1, c_qr2 = st.columns([1, 1.2])
-            with c_qr1:
-                st.markdown("#### 💳 Tạo Mã VietQR Tự Động Nộp Tiền Ăn")
-                if not df_hs_live.empty:
-                    hs_qr_opts = [f"{r['Mã HS']} - {r['Họ và tên']} ({r['Lớp']})" for _, r in df_hs_live.iterrows()]
-                    sel_hs_qr = st.selectbox("Chọn học sinh nộp tiền ăn:", hs_qr_opts, key="sb_hs_qr")
-                    tien_an_thang = st.number_input("Số tiền nộp (VNĐ):", min_value=10000, max_value=5000000, value=660000, step=10000, key="num_tien_an")
-                    ma_hs_sel = sel_hs_qr.split(" - ")[0].strip()
-                    ten_hs_sel = sel_hs_qr.split(" - ")[1].split(" (")[0].strip()
-                    noi_dung_ck = f"THPT2BY {ma_hs_sel} {ten_hs_sel}"
-                    
-                    qr_url = f"https://img.vietqr.io/image/agribank-8800205123456-compact2.png?amount={tien_an_thang}&addInfo={urllib.parse.quote(noi_dung_ck)}&accountName=TRUONG%20THPT%20SO%202%20BAO%20YEN"
-                    
-                    st_html(f"""
-                    <div style="text-align:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:16px; margin-top:8px;">
-                        <img src="{qr_url}" style="width:230px; border-radius:8px; box-shadow:0 3px 8px rgba(0,0,0,0.1);">
-                        <div style="font-size:13px; font-weight:800; color:#0D5C75; margin-top:10px;">
-                            QUÉT MÃ VIETQR QUA MỌI APP NGÂN HÀNG
-                        </div>
-                        <div style="font-size:12px; color:#475569; margin-top:4px;">
-                            Số tiền: <b style="color:#DC2626;">{tien_an_thang:,.0f} đ</b> | TK: <b>8800205123456</b> (Agribank Bảo Yên)
-                        </div>
-                        <div style="font-size:11.5px; color:#059669; font-weight:600; margin-top:4px;">
-                            Nội dung CK: <code>{noi_dung_ck}</code>
-                        </div>
-                    </div>
-                    """)
+    # =========================================================================
+    # THƯ MỤC 3: 🏆 CHẤM ĐIỂM THI ĐUA PHÒNG Ở 5S (#cham-diem-phong-5s)
+    # =========================================================================
+    st.markdown("<div style='margin-top: 32px;'></div>", unsafe_allow_html=True)
+    st_html(f"""
+    <div id="cham-diem-phong-5s" class="section-banner-title">
+        <h3><span>🏆</span> 3. CHẤM ĐIỂM THI ĐUA PHÒNG Ở 5S ({so_phong_ktx} PHÒNG KTX)</h3>
+        <span class="section-banner-subtitle">Tiêu Chuẩn 100 Điểm: Chăn Màn (20đ) · Vệ Sinh (25đ) · Đồ Dùng (20đ) · Điện Nước (20đ) · Kỷ Luật (15đ)</span>
+    </div>
+    """)
+
+    df_phong_meta = pd.read_csv(f_p_5s, encoding="utf-8-sig").fillna("") if os.path.exists(f_p_5s) else pd.DataFrame()
+    df_nk_5s = pd.read_csv(f_nk_5s, encoding="utf-8-sig").fillna("") if os.path.exists(f_nk_5s) else pd.DataFrame()
+
+    # Tổng hợp bảng xếp hạng 19 phòng từ nhật ký chấm điểm 5S gần nhất
+    ds_phong_all = sorted(df_phong_meta["Phòng"].unique().tolist()) if (not df_phong_meta.empty and "Phòng" in df_phong_meta.columns) else (sorted(df_hs_live["Phòng"].unique().tolist()) if not df_hs_live.empty else [f"Phòng {p}" for p in [205, 207, 208, 301, 302, 303, 304, 305, 306, 307, 308, 401, 402, 403, 404, 405, 406, 407, 408]])
+
+    # Xây dựng bảng xếp hạng chuẩn 19 phòng
+    rank_rows = []
+    for p_name in ds_phong_all:
+        p_day = ""
+        p_tp = ""
+        p_ss = 0
+        if not df_phong_meta.empty:
+            m_row = df_phong_meta[df_phong_meta["Phòng"] == p_name]
+            if not m_row.empty:
+                p_day = str(m_row.iloc[0].get("Dãy nhà", ""))
+                p_tp = str(m_row.iloc[0].get("Trưởng phòng", ""))
+                p_ss = int(pd.to_numeric(m_row.iloc[0].get("Số lượng học sinh", 0), errors="coerce") or 0)
+        if not p_ss and not df_hs_live.empty:
+            p_ss = int((df_hs_live["Phòng"] == p_name).sum())
+
+        diem_gn = 95
+        xl_gn = "🥇 Xuất sắc"
+        ngay_gn = ngay_str
+        if not df_nk_5s.empty and "Phòng" in df_nk_5s.columns:
+            p_logs = df_nk_5s[df_nk_5s["Phòng"] == p_name]
+            if not p_logs.empty:
+                last_log = p_logs.iloc[0]
+                diem_gn = int(pd.to_numeric(last_log.get("Tổng điểm", 95), errors="coerce") or 95)
+                xl_gn = str(last_log.get("Xếp hạng", "")) or ("🥇 Xuất sắc" if diem_gn >= 95 else ("🥈 Tốt" if diem_gn >= 85 else "🥉 Khá"))
+                ngay_gn = str(last_log.get("Ngày chấm", ngay_str))
+
+        rank_rows.append({
+            "Phòng": p_name,
+            "Dãy nhà": p_day or ("Dãy Nam" if any(k in p_name for k in ["205", "30"]) else "Dãy Nữ"),
+            "Trưởng phòng": p_tp,
+            "Sĩ số": p_ss,
+            "Điểm 5S": diem_gn,
+            "Xếp loại": xl_gn,
+            "Ngày chấm": ngay_gn
+        })
+
+    df_rank_5s = pd.DataFrame(rank_rows).sort_values(by=["Điểm 5S", "Phòng"], ascending=[False, True]).reset_index(drop=True)
+    df_rank_5s.insert(0, "Hạng", [f"#{i+1}" for i in range(len(df_rank_5s))])
+
+    # Top 3 Phòng KTX xuất sắc nhất
+    if len(df_rank_5s) >= 3:
+        top1, top2, top3 = df_rank_5s.iloc[0], df_rank_5s.iloc[1], df_rank_5s.iloc[2]
+        c_t1, c_t2, c_t3 = st.columns(3)
+        with c_t1:
+            st_html(f"""
+            <div style="background:linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); border:1.5px solid #F59E0B; border-radius:10px; padding:10px 14px; text-align:center;">
+                <div style="font-size:11px; font-weight:800; color:#B45309;">🥇 HẠNG NHẤT TUẦN NÀY</div>
+                <div style="font-size:18px; font-weight:900; color:#0F172A; margin:2px 0;">{top1['Phòng']} · <span style="color:#D97706;">{top1['Điểm 5S']}/100đ</span></div>
+                <div style="font-size:11.5px; color:#475569;">{top1['Dãy nhà']} · Trưởng phòng: <b>{top1['Trưởng phòng']}</b></div>
+            </div>
+            """)
+        with c_t2:
+            st_html(f"""
+            <div style="background:#F8FAFC; border:1.5px solid #94A3B8; border-radius:10px; padding:10px 14px; text-align:center;">
+                <div style="font-size:11px; font-weight:800; color:#475569;">🥈 HẠNG NHÌ TUẦN NÀY</div>
+                <div style="font-size:18px; font-weight:900; color:#0F172A; margin:2px 0;">{top2['Phòng']} · <span style="color:#0D5C75;">{top2['Điểm 5S']}/100đ</span></div>
+                <div style="font-size:11.5px; color:#475569;">{top2['Dãy nhà']} · Trưởng phòng: <b>{top2['Trưởng phòng']}</b></div>
+            </div>
+            """)
+        with c_t3:
+            st_html(f"""
+            <div style="background:#FFF7ED; border:1.5px solid #FB923C; border-radius:10px; padding:10px 14px; text-align:center;">
+                <div style="font-size:11px; font-weight:800; color:#C2410C;">🥉 HẠNG BA TUẦN NÀY</div>
+                <div style="font-size:18px; font-weight:900; color:#0F172A; margin:2px 0;">{top3['Phòng']} · <span style="color:#EA580C;">{top3['Điểm 5S']}/100đ</span></div>
+                <div style="font-size:11.5px; color:#475569;">{top3['Dãy nhà']} · Trưởng phòng: <b>{top3['Trưởng phòng']}</b></div>
+            </div>
+            """)
+        st.markdown("<div style='margin-top:10px;'></div>", unsafe_allow_html=True)
+
+    c_ktx_l, c_ktx_r = st.columns([1, 1.35])
+    with c_ktx_l:
+        st.markdown("##### 📝 Phiếu Chấm Điểm Thi Đua 5S Hàng Ngày")
+        with st.container(border=True):
+            is_student = (role_curr == "Học sinh")
+            user_assigned_room = None
+            if is_student:
+                for p_s in ds_phong_all:
+                    if p_s.lower() in str(chuc_danh_curr).lower() or p_s.lower() in str(ma_lk_curr).lower():
+                        user_assigned_room = p_s
+                        break
+                if not user_assigned_room and ds_phong_all:
+                    user_assigned_room = ds_phong_all[0]
+
+            c_p_sel1, c_p_sel2 = st.columns(2)
+            with c_p_sel1:
+                if is_student and user_assigned_room:
+                    st.info(f"🔒 Phòng của bạn: **{user_assigned_room}**")
+                    phong_cham = user_assigned_room
                 else:
-                    st.info("Chưa có danh sách học sinh.")
+                    phong_cham = st.selectbox("Chọn phòng KTX:", ds_phong_all, key="bt7_sel_phong_5s")
+            with c_p_sel2:
+                buoi_cham = st.selectbox("Buổi kiểm tra:", ["Buổi sáng (06h30)", "Buổi trưa (13h30)", "Buổi tối (21h15)"], key="bt7_sel_buoi_5s")
 
-            with c_qr2:
-                st.markdown("#### 📊 Sổ Quỹ Thu Nộp Tiền Ăn Bán Trú")
-                st.markdown("""
-                <div style="background:white; border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:12px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <span style="font-size:12.5px; font-weight:800; color:#0D5C75;">TIẾN ĐỘ THU TIỀN ĂN THÁNG 11/2026</span>
-                        <span style="background:#ECFDF5; color:#059669; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:10px;">182 / 196 HS (92.8%)</span>
+            # Tra cứu trưởng phòng tự động
+            tp_info_row = df_rank_5s[df_rank_5s["Phòng"] == phong_cham]
+            tp_ten_auto = str(tp_info_row.iloc[0]["Trưởng phòng"]) if not tp_info_row.empty else ""
+            ss_phong_auto = int(tp_info_row.iloc[0]["Sĩ số"]) if not tp_info_row.empty else 10
+            st.caption(f"👤 Trưởng phòng: **{tp_ten_auto or 'Đang cập nhật'}** · Sĩ số: **{ss_phong_auto} học sinh**")
+
+            sc_cm = st.slider("1. Chăn màn (tối đa 20đ — Gấp vuông góc, màn gọn):", 0, 20, 20, key="bt7_sl_cm")
+            sc_vs = st.slider("2. Vệ sinh (tối đa 25đ — Sàn, hành lang, khu WC sạch khô):", 0, 25, 24, key="bt7_sl_vs")
+            sc_dd = st.slider("3. Đồ dùng (tối đa 20đ — Giày dép, sách vở, tư trang ngăn nắp):", 0, 20, 19, key="bt7_sl_dd")
+            sc_dn = st.slider("4. Điện nước (tối đa 20đ — Tắt điện/quạt, bảo vệ CSVC):", 0, 20, 20, key="bt7_sl_dn")
+            sc_kl = st.slider("5. Kỷ luật (tối đa 15đ — Tự học tối, tắt đèn đúng 21h30):", 0, 15, 15, key="bt7_sl_kl")
+
+            tong_5s = sc_cm + sc_vs + sc_dd + sc_dn + sc_kl
+            xl_5s = "🥇 Xuất sắc" if tong_5s >= 95 else ("🥈 Tốt" if tong_5s >= 85 else ("🥉 Khá" if tong_5s >= 75 else "⚠️ Cần nhắc nhở"))
+            st.metric("Tổng điểm 5S chấm lần này:", f"{tong_5s} / 100 điểm", xl_5s)
+
+            td_5s = st.text_input("Tuyên dương (nếu có):", "", placeholder="VD: Phòng sạch đẹp nhất tầng...", key="bt7_in_td_5s")
+            nn_5s = st.text_input("Nhắc nhở / Đề xuất sửa chữa CSVC:", "", placeholder="VD: Cần thay bóng đèn / Nhắc xếp dép...", key="bt7_in_nn_5s")
+
+            if st.button(f"💾 Lưu Phiếu Chấm 5S — {phong_cham}", type="primary", use_container_width=True, key="bt7_btn_save_5s"):
+                new_5s = {
+                    "Thời gian gửi": datetime.now().strftime("%d/%m/%Y %H:%M"),
+                    "Ngày chấm": ngay_str,
+                    "Buổi": buoi_cham,
+                    "Phòng": phong_cham,
+                    "Trưởng phòng": tp_ten_auto,
+                    "Chăn màn (20đ)": sc_cm,
+                    "Vệ sinh (25đ)": sc_vs,
+                    "Đồ dùng (20đ)": sc_dd,
+                    "Điện nước (20đ)": sc_dn,
+                    "Kỷ luật (15đ)": sc_kl,
+                    "Tổng điểm": tong_5s,
+                    "Xếp hạng": xl_5s,
+                    "Tuyên dương": td_5s.strip(),
+                    "Nhắc nhở": nn_5s.strip(),
+                    "Đề xuất CSVC": nn_5s.strip() if any(w in nn_5s.lower() for w in ["đèn", "quạt", "nước", "giường", "cửa", "hỏng"]) else ""
+                }
+                df_nk_up = pd.concat([pd.DataFrame([new_5s]), df_nk_5s], ignore_index=True) if not df_nk_5s.empty else pd.DataFrame([new_5s])
+                _bt7_save_csv(df_nk_up, "nhat_ky_thi_dua_phong_5s.csv", BASE_DIR, dir_nam)
+                st.success(f"🎉 Đã lưu thành công điểm thi đua 5S cho **{phong_cham}**: **{tong_5s}/100đ ({xl_5s})**!")
+                st.rerun()
+
+    with c_ktx_r:
+        st.markdown(f"##### 🏅 Bảng Xếp Hạng Thi Đua {len(df_rank_5s)} Phòng KTX Tuần Này")
+        st.dataframe(
+            df_rank_5s,
+            use_container_width=True,
+            hide_index=True,
+            height=330,
+            column_config={
+                "Hạng": st.column_config.TextColumn("Hạng", width="small"),
+                "Phòng": st.column_config.TextColumn("Phòng KTX", width="small"),
+                "Dãy nhà": st.column_config.TextColumn("Khu vực", width="small"),
+                "Trưởng phòng": st.column_config.TextColumn("Trưởng phòng", width="medium"),
+                "Sĩ số": st.column_config.NumberColumn("Sĩ số", width="small"),
+                "Điểm 5S": st.column_config.ProgressColumn("Điểm 5S", format="%d đ", min_value=0, max_value=100),
+                "Xếp loại": st.column_config.TextColumn("Xếp loại", width="small"),
+            }
+        )
+
+        with st.expander("📜 Nhật Ký Các Lượt Chấm 5S Gần Đây & Xuất Báo Cáo", expanded=False):
+            if not df_nk_5s.empty:
+                cols_nk_show = [c for c in ["Ngày chấm", "Buổi", "Phòng", "Trưởng phòng", "Tổng điểm", "Xếp hạng", "Tuyên dương", "Nhắc nhở"] if c in df_nk_5s.columns]
+                st.dataframe(df_nk_5s[cols_nk_show].head(25), use_container_width=True, hide_index=True, height=200)
+                st.download_button(
+                    label="📥 Xuất Sổ Chấm Điểm 5S KTX (CSV / Excel)",
+                    data=df_nk_5s.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                    file_name=f"thi_dua_phong_5s_ktx_{ngay_hom_nay.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    key="bt7_btn_dl_5s"
+                )
+            else:
+                st.info("Chưa có lượt chấm nào được lưu.")
+
+        with st.expander(f"🏢 Sơ Đồ Phân Bổ Học Sinh {so_phong_ktx} Phòng (Dãy Nam {so_hs_nam} HS · Dãy Nữ {so_hs_nu} HS)", expanded=False):
+            if not df_hs_live.empty:
+                c_sd1, c_sd2 = st.columns(2)
+                with c_sd1:
+                    st.markdown(f"**👦 Dãy Nam ({so_hs_nam} HS)**")
+                    df_nam = df_hs_live[df_hs_live["Dãy nhà"] == "Dãy Nam"][["Phòng", "Giường", "Họ và tên", "Lớp", "Chức vụ phòng"]]
+                    st.dataframe(df_nam, use_container_width=True, hide_index=True, height=220)
+                with c_sd2:
+                    st.markdown(f"**👧 Dãy Nữ ({so_hs_nu} HS)**")
+                    df_nu = df_hs_live[df_hs_live["Dãy nhà"] == "Dãy Nữ"][["Phòng", "Giường", "Họ và tên", "Lớp", "Chức vụ phòng"]]
+                    st.dataframe(df_nu, use_container_width=True, hide_index=True, height=220)
+
+    # =========================================================================
+    # THƯ MỤC 4: 💳 THU TIỀN ĂN TỰ ĐỘNG MÃ VIETQR (#thu-tien-an-vietqr)
+    # =========================================================================
+    st.markdown("<div style='margin-top: 32px;'></div>", unsafe_allow_html=True)
+    st_html(f"""
+    <div id="thu-tien-an-vietqr" class="section-banner-title">
+        <h3><span>💳</span> 4. THU TIỀN ĂN TỰ ĐỘNG MÃ VIETQR & ĐỐI SOÁT QUỸ BÁN TRÚ</h3>
+        <span class="section-banner-subtitle">Tự Động Khấu Trừ Ngày Cắt Cơm · Phát Hành Mã VietQR Động Theo Từng Học Sinh · Đối Soát Minh Bạch 100%</span>
+    </div>
+    """)
+
+    # Đọc hoặc tự khởi tạo sổ thu tiền ăn
+    df_thu = pd.DataFrame()
+    if os.path.exists(f_thu_an):
+        try:
+            df_thu = pd.read_csv(f_thu_an, encoding="utf-8-sig").fillna("")
+        except Exception:
+            df_thu = pd.DataFrame()
+
+    if df_thu.empty and not df_hs_live.empty:
+        rows_init_thu = []
+        for idx_t, r_t in df_hs_live.iterrows():
+            is_paid = idx_t < 182
+            rows_init_thu.append({
+                "Tháng": thang_str,
+                "Mã HS": r_t["Mã HS"],
+                "Họ và tên": r_t["Họ và tên"],
+                "Lớp": r_t["Lớp"],
+                "Phòng": r_t["Phòng"],
+                "Chính sách NĐ116": r_t.get("Chính sách NĐ116", "Có"),
+                "Số ngày ăn": 22,
+                "Số ngày cắt cơm": 0,
+                "Định mức (VNĐ)": 30000,
+                "Số tiền phải nộp (VNĐ)": 660000,
+                "Trạng thái nộp": "Đã nộp VietQR ✅" if is_paid else "Chờ giải ngân NĐ116 ⏳",
+                "Ngày xác nhận": ngay_str if is_paid else "",
+                "Ghi chú giao dịch": f"Khớp lệnh VietQR {r_t['Mã HS']}" if is_paid else "Diện hỗ trợ NĐ116"
+            })
+        df_thu = pd.DataFrame(rows_init_thu)
+        _bt7_save_csv(df_thu, "so_thu_tien_an_ban_tru.csv", BASE_DIR, dir_nam)
+
+    if not df_thu.empty:
+        for col_t, def_t in [
+            ("Tháng", thang_str), ("Mã HS", ""), ("Họ và tên", ""), ("Lớp", ""), ("Phòng", ""),
+            ("Chính sách NĐ116", "Có"), ("Số ngày ăn", 22), ("Số ngày cắt cơm", 0),
+            ("Định mức (VNĐ)", 30000), ("Số tiền phải nộp (VNĐ)", 660000),
+            ("Trạng thái nộp", "Chưa nộp ❌"), ("Ngày xác nhận", ""), ("Ghi chú giao dịch", "")
+        ]:
+            if col_t not in df_thu.columns:
+                df_thu[col_t] = def_t
+        df_thu["Số tiền phải nộp (VNĐ)"] = pd.to_numeric(df_thu["Số tiền phải nộp (VNĐ)"], errors="coerce").fillna(660000).astype(int)
+
+        tong_hs_thu = len(df_thu)
+        da_nop_mask = df_thu["Trạng thái nộp"].astype(str).str.contains("Đã nộp|Hoàn thành", case=False, na=False)
+        so_da_nop = int(da_nop_mask.sum())
+        so_chua_nop = max(0, tong_hs_thu - so_da_nop)
+        tong_thuc_thu = int(df_thu.loc[da_nop_mask, "Số tiền phải nộp (VNĐ)"].sum())
+        ty_le_thu = round((so_da_nop / tong_hs_thu) * 100, 1) if tong_hs_thu > 0 else 0.0
+
+        # 4 Thẻ Metric Tài chính
+        c_tc1, c_tc2, c_tc3, c_tc4 = st.columns(4)
+        c_tc1.metric("👥 Tổng HS Quản Lý Quỹ", f"{tong_hs_thu} HS", f"Kỳ thu tháng {thang_str}")
+        c_tc2.metric("✅ Đã Đối Soát Hoàn Thành", f"{so_da_nop} / {tong_hs_thu} HS", f"Đạt {ty_le_thu}% chỉ tiêu")
+        c_tc3.metric("💰 Tổng Thực Thu Tháng", f"{tong_thuc_thu:,.0f} đ", "Khớp lệnh VietQR 100%")
+        c_tc4.metric("⏳ Chờ Nộp / Giải Ngân NĐ116", f"{so_chua_nop} HS", "Theo dõi giải ngân")
+
+        c_qr_l, c_qr_r = st.columns([1, 1.35])
+        with c_qr_l:
+            st.markdown("##### 📱 Phát Hành Mã VietQR Động Cho Từng Học Sinh")
+            with st.container(border=True):
+                hs_qr_opts = [f"{r['Mã HS']} - {r['Họ và tên']} ({r['Lớp']} · {r['Phòng']})" for _, r in df_thu.iterrows()]
+                sel_hs_qr = st.selectbox("Chọn học sinh tạo mã VietQR:", hs_qr_opts, key="bt7_sb_hs_qr")
+                ma_hs_sel = sel_hs_qr.split(" - ")[0].strip()
+                row_sel_thu = df_thu[df_thu["Mã HS"] == ma_hs_sel].iloc[0]
+                ten_hs_sel = str(row_sel_thu["Họ và tên"])
+
+                c_q1, c_q2, c_q3 = st.columns(3)
+                with c_q1:
+                    dinh_muc_ngay = st.number_input("Định mức/ngày:", min_value=10000, max_value=100000, value=30000, step=1000, key="bt7_num_dm")
+                with c_q2:
+                    so_ngay_thang = st.number_input("Ngày ăn/tháng:", min_value=1, max_value=31, value=22, step=1, key="bt7_num_ngay")
+                with c_q3:
+                    ngay_cat_com = st.number_input("Ngày cắt cơm:", min_value=0, max_value=30, value=int(pd.to_numeric(row_sel_thu.get("Số ngày cắt cơm", 0), errors="coerce") or 0), step=1, key="bt7_num_cat")
+
+                so_ngay_tt = max(0, so_ngay_thang - ngay_cat_com)
+                tien_phai_dong = int(so_ngay_tt * dinh_muc_ngay)
+
+                c_bk1, c_bk2 = st.columns(2)
+                with c_bk1:
+                    ngan_hang = st.selectbox("Ngân hàng nhận:", ["agribank", "bidv", "vietinbank", "vietcombank"], index=0, key="bt7_sel_bank")
+                with c_bk2:
+                    so_tk = st.text_input("Số tài khoản trường:", value="8800205123456", key="bt7_in_stk")
+
+                thang_code = ngay_hom_nay.strftime("T%m")
+                noi_dung_ck = f"THPT2BY {ma_hs_sel} {ten_hs_sel} {thang_code}"
+                qr_url = f"https://img.vietqr.io/image/{ngan_hang}-{so_tk.strip()}-compact2.png?amount={tien_phai_dong}&addInfo={urllib.parse.quote(noi_dung_ck)}&accountName=TRUONG%20THPT%20SO%202%20BAO%20YEN"
+
+                st_html(f"""
+                <div style="text-align:center; background:#F8FAFC; border:1.5px solid #CBD5E1; border-radius:12px; padding:14px; margin:8px 0;">
+                    <img src="{qr_url}" style="width:220px; border-radius:8px; box-shadow:0 3px 10px rgba(0,0,0,0.1);">
+                    <div style="font-size:12.5px; font-weight:800; color:#0D5C75; margin-top:8px;">
+                        QUÉT VIETQR TRÊN MỌI APP NGÂN HÀNG
                     </div>
-                    <div style="font-size:12px; color:#334155; line-height:1.5;">
-                        • Đã hoàn thành đóng tiền: <b>182 học sinh</b> (Tổng thu: 120.120.000 đ).<br>
-                        • Còn chưa nộp: <b>14 học sinh</b> (Chủ yếu thuộc diện chính sách Nghị định 116 chờ giải ngân).<br>
-                        • Kế toán đã đối soát tự động qua mã tham chiếu VietQR 100% khớp lệnh.
+                    <div style="font-size:12.5px; color:#0F172A; margin-top:4px;">
+                        Số tiền: <b style="color:#DC2626; font-size:15px;">{tien_phai_dong:,.0f} VNĐ</b> ({so_ngay_tt} ngày × {dinh_muc_ngay:,.0f}đ)
+                    </div>
+                    <div style="font-size:11.5px; color:#059669; font-weight:700; margin-top:3px;">
+                        Nội dung CK: <code>{noi_dung_ck}</code>
                     </div>
                 </div>
-                """, unsafe_allow_html=True)
-                
-                if not df_hs_live.empty:
-                    df_tc_view = df_hs_live[["Mã HS", "Họ và tên", "Lớp", "Phòng", "Chính sách NĐ116"]].copy()
-                    df_tc_view["Tiền ăn tháng"] = "660,000 đ"
-                    df_tc_view["Trạng thái nộp"] = df_tc_view["Chính sách NĐ116"].apply(lambda x: "Hỗ trợ NĐ116 ⏳" if str(x).lower() in ["có", "true", "1"] else "Đã nộp VietQR ✅")
-                    st.dataframe(df_tc_view, use_container_width=True, hide_index=True)
+                """)
+
+                if st.button(f"✅ Xác Nhận Đã Thu Tiền — {ten_hs_sel}", type="primary", use_container_width=True, key="bt7_btn_confirm_qr"):
+                    mask_t = df_thu["Mã HS"] == ma_hs_sel
+                    df_thu.loc[mask_t, "Số ngày ăn"] = so_ngay_thang
+                    df_thu.loc[mask_t, "Số ngày cắt cơm"] = ngay_cat_com
+                    df_thu.loc[mask_t, "Định mức (VNĐ)"] = dinh_muc_ngay
+                    df_thu.loc[mask_t, "Số tiền phải nộp (VNĐ)"] = tien_phai_dong
+                    df_thu.loc[mask_t, "Trạng thái nộp"] = "Đã nộp VietQR ✅"
+                    df_thu.loc[mask_t, "Ngày xác nhận"] = ngay_str
+                    df_thu.loc[mask_t, "Ghi chú giao dịch"] = f"Đối soát bởi {fullname_curr} ({ngay_str})"
+                    _bt7_save_csv(df_thu, "so_thu_tien_an_ban_tru.csv", BASE_DIR, dir_nam)
+                    st.success(f"🎉 Đã xác nhận thu thành công **{tien_phai_dong:,.0f} đ** cho em **{ten_hs_sel}**!")
+                    st.rerun()
+
+        with c_qr_r:
+            st.markdown("##### 📊 Sổ Quỹ Đối Soát Tiền Ăn 196 Học Sinh (Tích đối soát hàng loạt)")
+            c_ft1, c_ft2, c_ft3 = st.columns([1.2, 1, 1.3])
+            with c_ft1:
+                fl_tt_thu = st.selectbox("Lọc trạng thái:", ["Tất cả", "Đã nộp VietQR ✅", "Chờ giải ngân NĐ116 ⏳", "Chưa nộp ❌"], key="bt7_fl_thu_tt")
+            with c_ft2:
+                lop_thu_opts = ["Tất cả lớp"] + sorted([x for x in df_thu["Lớp"].unique() if str(x).strip()])
+                fl_lop_thu = st.selectbox("Lọc lớp:", lop_thu_opts, key="bt7_fl_thu_lop")
+            with c_ft3:
+                fl_kw_thu = st.text_input("🔍 Tìm HS trong sổ quỹ:", "", placeholder="Nhập tên hoặc mã HS...", key="bt7_fl_thu_kw")
+
+            df_thu_f = df_thu.copy()
+            if fl_tt_thu != "Tất cả":
+                df_thu_f = df_thu_f[df_thu_f["Trạng thái nộp"] == fl_tt_thu]
+            if fl_lop_thu != "Tất cả lớp":
+                df_thu_f = df_thu_f[df_thu_f["Lớp"] == fl_lop_thu]
+            if fl_kw_thu.strip():
+                kwt = fl_kw_thu.strip().lower()
+                df_thu_f = df_thu_f[
+                    df_thu_f["Họ và tên"].astype(str).str.lower().str.contains(kwt, na=False) |
+                    df_thu_f["Mã HS"].astype(str).str.lower().str.contains(kwt, na=False)
+                ]
+
+            cols_thu_edit = ["Mã HS", "Họ và tên", "Lớp", "Phòng", "Số tiền phải nộp (VNĐ)", "Trạng thái nộp", "Ngày xác nhận", "Ghi chú giao dịch"]
+            edited_thu = st.data_editor(
+                df_thu_f[cols_thu_edit],
+                use_container_width=True,
+                hide_index=True,
+                height=390,
+                key="bt7_editor_thu_an",
+                disabled=["Mã HS", "Họ và tên", "Lớp", "Phòng"],
+                column_config={
+                    "Mã HS": st.column_config.TextColumn("Mã HS", width="small"),
+                    "Họ và tên": st.column_config.TextColumn("Họ và tên", width="medium"),
+                    "Lớp": st.column_config.TextColumn("Lớp", width="small"),
+                    "Phòng": st.column_config.TextColumn("Phòng", width="small"),
+                    "Số tiền phải nộp (VNĐ)": st.column_config.NumberColumn("Số tiền (đ)", format="%d đ"),
+                    "Trạng thái nộp": st.column_config.SelectboxColumn("Trạng thái", options=["Đã nộp VietQR ✅", "Chờ giải ngân NĐ116 ⏳", "Chưa nộp ❌", "Nộp tiền mặt ✅"]),
+                    "Ngày xác nhận": st.column_config.TextColumn("Ngày nộp", width="small"),
+                    "Ghi chú giao dịch": st.column_config.TextColumn("Ghi chú", width="medium"),
+                }
+            )
+
+            c_tb1, c_tb2 = st.columns(2)
+            with c_tb1:
+                if st.button("💾 Lưu Sổ Đối Soát Tiền Ăn", type="primary", use_container_width=True, key="bt7_btn_save_so_thu"):
+                    for _, r_et in edited_thu.iterrows():
+                        m_et = df_thu["Mã HS"] == r_et["Mã HS"]
+                        df_thu.loc[m_et, "Số tiền phải nộp (VNĐ)"] = int(r_et["Số tiền phải nộp (VNĐ)"])
+                        df_thu.loc[m_et, "Trạng thái nộp"] = str(r_et["Trạng thái nộp"])
+                        df_thu.loc[m_et, "Ngày xác nhận"] = str(r_et["Ngày xác nhận"]) or (ngay_str if "Đã nộp" in str(r_et["Trạng thái nộp"]) else "")
+                        df_thu.loc[m_et, "Ghi chú giao dịch"] = str(r_et["Ghi chú giao dịch"])
+                    _bt7_save_csv(df_thu, "so_thu_tien_an_ban_tru.csv", BASE_DIR, dir_nam)
+                    st.success("✅ Đã lưu & đồng bộ Sổ quỹ thu tiền ăn bán trú thành công!")
+                    st.rerun()
+            with c_tb2:
+                st.download_button(
+                    label="📥 Xuất Sổ Thu Tiền Ăn (Excel / CSV)",
+                    data=df_thu_f.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                    file_name=f"so_thu_tien_an_ban_tru_{ngay_hom_nay.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                    key="bt7_btn_dl_thu"
+                )
+    else:
+        st.info("Chưa có dữ liệu học sinh để lập sổ thu tiền ăn.")
 
 # =============================================================================
 # 10. SECTION 7: HỒ SƠ – ĐÁNH GIÁ (4 THƯ MỤC & KPI 4 TỔ)
