@@ -1772,132 +1772,191 @@ def render_section_nen_nep(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai, u_info=N
             st.success("🟢 Toàn trường duy trì nề nếp tốt, không có hồ sơ vi phạm nghiêm trọng tồn đọng.")
 
     # =========================================================================
-    # THƯ MỤC 3: 🛵 QUẢN LÝ 648 XE GẮN MÃ QR & AN TOÀN GIAO THÔNG (#quan-ly-xe-qr)
+    # THƯ MỤC 3: 🛵 QUẢN LÝ PHƯƠNG TIỆN & CẤP MÃ QR XE HỌC SINH (#quan-ly-xe-qr)
     # =========================================================================
+    import quan_ly_xe_qr_helper as xe_qr
+
+    folder_nam_xe = nam_hoc_hien_tai.replace(" ", "")
+    dir_nam_xe = os.path.join(THU_MUC_NAM_HOC, folder_nam_xe) if os.path.exists(THU_MUC_NAM_HOC) else BASE_DIR
+
     st.markdown("<div style='margin-top: 32px;'></div>", unsafe_allow_html=True)
-    st_html("""
+    st_html(f"""
     <div id="quan-ly-xe-qr" class="section-banner-title">
-        <h3><span>🛵</span> QUẢN LÝ 648 XE GẮN MÃ QR & AN TOÀN GIAO THÔNG</h3>
-        <span class="section-banner-subtitle">Hệ Thống Định Danh Phương Tiện Bằng Mã QR · Giám Sát Cổng Trường 24/7</span>
+        <h3><span>🛵</span> QUẢN LÝ {so_xe} XE GẮN MÃ QR & AN TOÀN GIAO THÔNG</h3>
+        <span class="section-banner-subtitle">Tra Cứu Thẻ QR · Nhập Bổ Sung Đơn Lẻ & Hàng Loạt Từ Excel · Xuất & In Tem Mã QR Theo Từng Lớp</span>
     </div>
     """)
 
     m_xe1, m_xe2, m_xe3, m_xe4 = st.columns(4)
-    so_xe_dien = len(df_xe[df_xe["Loại xe"].astype(str).str.contains("điện", case=False, na=False)]) if not df_xe.empty and "Loại xe" in df_xe.columns else 540
-    so_xe_50 = len(df_xe[df_xe["Loại xe"].astype(str).str.contains("50|xăng", case=False, na=False)]) if not df_xe.empty and "Loại xe" in df_xe.columns else 108
-    if so_xe_dien + so_xe_50 == 0:
-        so_xe_dien = 540
-        so_xe_50 = 108
+    so_xe_dien = len(df_xe[df_xe["Loại xe"].astype(str).str.contains("điện|yadea|m133|cap|gogo", case=False, na=False)]) if not df_xe.empty and "Loại xe" in df_xe.columns else 0
+    so_xe_50 = max(0, so_xe - so_xe_dien)
+    ty_le_dien = round((so_xe_dien / so_xe) * 100, 1) if so_xe > 0 else 0
+    ty_le_khac = round(100 - ty_le_dien, 1) if so_xe > 0 else 0
 
     df_vp_xe = pd.DataFrame()
     if os.path.exists(f_vi_pham_xe):
         try:
-            df_vp_xe = pd.read_csv(f_vi_pham_xe, encoding='utf-8-sig').fillna("")
+            df_vp_xe = pd.read_csv(f_vi_pham_xe, encoding="utf-8-sig").fillna("")
         except Exception:
             pass
     so_vp_xe = len(df_vp_xe)
 
     m_xe1.metric("🛵 Tổng Xe Đã Định Danh", f"{so_xe} Xe", "100% Cấp mã QR")
-    m_xe2.metric("⚡ Xe Máy Điện & Xe Đạp Điện", f"{so_xe_dien} Xe", "Chiếm 83.3%")
-    m_xe3.metric("🏍️ Xe Máy Dưới 50cc", f"{so_xe_50} Xe", "Chiếm 16.7%")
-    m_xe4.metric("🚨 Lượt Vi Phạm Giao Thông", f"{so_vp_xe} Lượt", "Đã lập biên bản" if so_vp_xe > 0 else "An toàn tuyệt đối")
+    m_xe2.metric("⚡ Xe Đạp Điện & Máy Điện", f"{so_xe_dien} Xe", f"Chiếm {ty_le_dien}%")
+    m_xe3.metric("🏍️ Xe 50cc / Xe Đạp / Khác", f"{so_xe_50} Xe", f"Chiếm {ty_le_khac}%")
+    m_xe4.metric("🚨 Lượt Vi Phạm ATGT", f"{so_vp_xe} Lượt", "Đã lập biên bản" if so_vp_xe > 0 else "An toàn tuyệt đối")
 
-    st.markdown("##### 🔍 Tra Cứu Thông Tin Xe & Quét Thẻ Mã QR Học Sinh")
-    c_xf1, c_xf2, c_xf3 = st.columns([2, 1, 1])
-    with c_xf1:
-        search_xe = st.text_input("Nhập Biển số, Họ tên HS, Mã xe (XE-001...) hoặc SĐT Phụ huynh:", "", key="search_xe_sec_in")
-    with c_xf2:
-        lop_xe_filter = st.selectbox("Lọc theo Chi đoàn:", ["Tất cả các lớp"] + ds_lop_all, key="sel_lop_xe_sec")
-    with c_xf3:
-        loai_xe_filter = st.selectbox("Lọc theo Loại xe:", ["Tất cả loại xe", "Xe đạp điện", "Xe điện", "Xe máy điện", "Xe 50cc"], key="sel_loai_xe_sec")
+    # 4 Tab tác nghiệp chuyên sâu cho Quản lý Xe & Mã QR
+    tab_xe_tra, tab_xe_add, tab_xe_excel, tab_xe_export = st.tabs([
+        "🔍 1. Tra cứu xe & Thẻ QR",
+        "➕ 2. Nhập bổ sung xe (Đơn lẻ)",
+        "📂 3. Nhập danh sách từ Excel & Tạo mã QR",
+        "🖨️ 4. Xuất & In mã QR theo từng lớp"
+    ])
 
-    df_xe_show = df_xe.copy() if not df_xe.empty else pd.DataFrame()
-    if not df_xe_show.empty:
-        if lop_xe_filter != "Tất cả các lớp":
-            df_xe_show = df_xe_show[df_xe_show["Lớp"].astype(str).str.contains(lop_xe_filter, case=False, na=False)]
-        if loai_xe_filter != "Tất cả loại xe":
-            df_xe_show = df_xe_show[df_xe_show["Loại xe"].astype(str).str.contains(loai_xe_filter, case=False, na=False)]
-        if search_xe.strip():
-            kw = search_xe.strip().lower()
-            cond = (
-                df_xe_show["Biển số xe"].astype(str).str.lower().str.contains(kw) |
-                df_xe_show["Họ và tên"].astype(str).str.lower().str.contains(kw) |
-                df_xe_show["Mã xe"].astype(str).str.lower().str.contains(kw) |
-                df_xe_show["Lớp"].astype(str).str.lower().str.contains(kw) |
-                df_xe_show["SĐT Phụ huynh"].astype(str).str.lower().str.contains(kw)
-            )
-            df_xe_show = df_xe_show[cond]
+    # -------------------------------------------------------------------------
+    # TAB 1: TRA CỨU XE, XEM THẺ QR THẬT & LẬP BIÊN BẢN ATGT
+    # -------------------------------------------------------------------------
+    with tab_xe_tra:
+        c_xf1, c_xf2, c_xf3 = st.columns([2, 1, 1])
+        with c_xf1:
+            search_xe = st.text_input("Nhập Biển số, Họ tên HS, Mã xe (XE-001...) hoặc SĐT Phụ huynh:", "", key="xe6_search_in")
+        with c_xf2:
+            lop_xe_filter = st.selectbox("Lọc theo Chi đoàn:", ["Tất cả các lớp"] + ds_lop_all, key="xe6_sel_lop_filter")
+        with c_xf3:
+            loai_xe_filter = st.selectbox("Lọc theo Loại xe:", ["Tất cả loại xe", "Xe đạp điện", "Xe máy điện", "Xe điện", "Xe máy", "Xe đạp"], key="xe6_sel_loai_filter")
 
-        if search_xe.strip() and len(df_xe_show) > 0 and len(df_xe_show) <= 2:
-            for _, rx in df_xe_show.iterrows():
-                ma_xe_val = rx.get("Mã xe", "XE-000")
-                ten_hs_val = rx.get("Họ và tên", "Học sinh")
-                lop_val = rx.get("Lớp", "")
-                bien_so_val = rx.get("Biển số xe", "Chưa cấp biển")
-                loai_val = rx.get("Loại xe", "Xe điện")
-                mau_val = rx.get("Màu xe", "Đen")
-                gvcn_val = rx.get("GVCN", "Thầy/Cô GVCN")
-                ph_val = rx.get("Họ tên Phụ huynh", "Phụ huynh")
-                sdt_ph_val = str(rx.get("SĐT Phụ huynh", "")).replace(".0", "")
-                noi_gui_val = rx.get("Nơi gửi xe", "Trong trường")
-                dia_chi_val = rx.get("Địa chỉ", "Bảo Hà - Lào Cai")
+        df_xe_show = df_xe.copy() if not df_xe.empty else pd.DataFrame(columns=xe_qr.COT_CHUAN_XE)
+        if not df_xe_show.empty:
+            if lop_xe_filter != "Tất cả các lớp":
+                df_xe_show = xe_qr.loc_xe_theo_lop(df_xe_show, [lop_xe_filter])
+            if loai_xe_filter != "Tất cả loại xe":
+                df_xe_show = df_xe_show[df_xe_show["Loại xe"].astype(str).str.contains(loai_xe_filter, case=False, na=False)]
+            if search_xe.strip():
+                kw = search_xe.strip().lower()
+                cond = (
+                    df_xe_show["Biển số xe"].astype(str).str.lower().str.contains(kw, na=False) |
+                    df_xe_show["Họ và tên"].astype(str).str.lower().str.contains(kw, na=False) |
+                    df_xe_show["Mã xe"].astype(str).str.lower().str.contains(kw, na=False) |
+                    df_xe_show["Lớp"].astype(str).str.lower().str.contains(kw, na=False) |
+                    df_xe_show["SĐT Phụ huynh"].astype(str).str.lower().str.contains(kw, na=False)
+                )
+                df_xe_show = df_xe_show[cond]
 
-                st_html(f"""
-                <div style="background:white; border:2px solid #0D5C75; border-radius:12px; padding:16px 20px; margin:12px 0; box-shadow:0 4px 12px rgba(13,92,117,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-                    <div style="flex:1; min-width:280px;">
-                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-                            <span style="background:#0D5C75; color:white; font-size:12px; font-weight:800; padding:3px 10px; border-radius:6px;">MÃ ĐỊNH DANH: {ma_xe_val}</span>
-                            <span style="background:#DCFCE7; color:#15803D; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">🟢 ĐỦ ĐIỀU KIỆN LƯU HÀNH</span>
+            # Chọn xem nhanh Thẻ Mã QR thật cho bất kỳ xe nào trong danh sách lọc
+            if not df_xe_show.empty:
+                st.caption(f"🔎 Tìm thấy **{len(df_xe_show)} phương tiện** phù hợp.")
+                xe_preview_opts = ["— Chọn 1 học sinh để xem & tải nhanh Thẻ Mã QR —"] + [
+                    f"{r.get('Mã xe', '')} | {r.get('Họ và tên', '')} ({str(r.get('Lớp', '')).replace(chr(10), '/')}) — {r.get('Biển số xe', '')}"
+                    for _, r in df_xe_show.head(100).iterrows()
+                ]
+                default_idx_card = 1 if (search_xe.strip() and len(df_xe_show) <= 3) else 0
+                sel_card_xe = st.selectbox("📱 Xem & tải nhanh Thẻ Mã QR định danh:", xe_preview_opts, index=default_idx_card, key="xe6_sel_quick_card")
+
+                if sel_card_xe != xe_preview_opts[0]:
+                    ma_card = sel_card_xe.split(" | ")[0].strip()
+                    r_match = df_xe_show[df_xe_show["Mã xe"] == ma_card]
+                    if not r_match.empty:
+                        rx = r_match.iloc[0]
+                        qr_b64_one = xe_qr.tao_anh_qr_base64(xe_qr.tao_noi_dung_qr_xe(rx))
+                        ma_xe_val = rx.get("Mã xe", "XE-000")
+                        ten_hs_val = rx.get("Họ và tên", "Học sinh")
+                        lop_val = str(rx.get("Lớp", "")).replace(chr(10), " / ")
+                        bien_so_val = rx.get("Biển số xe", "Chưa đăng ký")
+                        loai_val = rx.get("Loại xe", "Xe điện")
+                        mau_val = rx.get("Màu xe", "Đen")
+                        gvcn_val = rx.get("GVCN", "Thầy/Cô GVCN")
+                        ph_val = rx.get("Họ tên Phụ huynh", "Phụ huynh")
+                        sdt_ph_val = xe_qr.dinh_dang_sdt(rx.get("SĐT Phụ huynh", "")) or "Chưa cập nhật"
+                        noi_gui_val = str(rx.get("Nơi gửi xe", "Trong trường")).replace(chr(10), " ")
+                        dia_chi_val = rx.get("Địa chỉ", "Bảo Hà - Lào Cai")
+
+                        st_html(f"""
+                        <div style="background:white; border:2px solid #0D5C75; border-radius:12px; padding:16px 20px; margin:10px 0; box-shadow:0 4px 12px rgba(13,92,117,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                            <div style="flex:1; min-width:260px;">
+                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+                                    <span style="background:#0D5C75; color:white; font-size:12px; font-weight:800; padding:3px 10px; border-radius:6px;">MÃ ĐỊNH DANH: {ma_xe_val}</span>
+                                    <span style="background:#DCFCE7; color:#15803D; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">🟢 ĐỦ ĐIỀU KIỆN LƯU HÀNH</span>
+                                </div>
+                                <div style="font-size:17px; font-weight:900; color:#0F172A; margin:4px 0;">{ten_hs_val} — Chi đoàn {lop_val}</div>
+                                <div style="font-size:13px; color:#334155; line-height:1.6;">
+                                    🛵 <b>Biển số:</b> <span style="background:#FEF08A; padding:2px 8px; border-radius:4px; font-weight:800; color:#854D0E;">{bien_so_val}</span> · <b>Loại xe:</b> {loai_val} ({mau_val})<br>
+                                    🏫 <b>Nơi gửi:</b> {noi_gui_val} · <b>GVCN:</b> {gvcn_val}<br>
+                                    👨‍👩‍👧 <b>Phụ huynh:</b> {ph_val} (☎️ <b>{sdt_ph_val}</b>) · <b>Địa chỉ:</b> {dia_chi_val}
+                                </div>
+                            </div>
+                            <div style="text-align:center; background:#F8FAFC; border:1.5px dashed #0D5C75; border-radius:10px; padding:10px 14px;">
+                                <img src="{qr_b64_one}" style="width:125px; height:125px; display:block; margin:0 auto; border-radius:4px;">
+                                <div style="font-size:11px; font-weight:800; color:#0D5C75; margin-top:4px;">{ma_xe_val} · {lop_val}</div>
+                                <div style="font-size:10px; color:#64748B;">THPT Số 2 Bảo Yên</div>
+                            </div>
                         </div>
-                        <div style="font-size:18px; font-weight:900; color:#0F172A; margin:4px 0;">{ten_hs_val} — Chi đoàn {lop_val}</div>
-                        <div style="font-size:13px; color:#334155; line-height:1.6;">
-                            🛵 <b>Biển số:</b> <span style="background:#FEF08A; padding:2px 8px; border-radius:4px; font-weight:800; color:#854D0E;">{bien_so_val}</span> · <b>Loại xe:</b> {loai_val} ({mau_val})<br>
-                            🏫 <b>Nơi gửi:</b> {noi_gui_val} · <b>GVCN:</b> {gvcn_val}<br>
-                            👨‍👩‍👧 <b>Phụ huynh:</b> {ph_val} (☎️ <b>{sdt_ph_val}</b>) · <b>Địa chỉ:</b> {dia_chi_val}
-                        </div>
-                    </div>
-                    <div style="text-align:center; background:#F8FAFC; border:1.5px dashed #0D5C75; border-radius:10px; padding:12px 16px;">
-                        <div style="font-size:32px;">📱</div>
-                        <div style="font-size:11px; font-weight:800; color:#0D5C75;">TEM QR CHÍNH HÃNG</div>
-                        <div style="font-size:10px; color:#64748B;">THPT Số 2 Bảo Yên</div>
-                    </div>
-                </div>
-                """)
+                        """)
+                        c_qone1, c_qone2, _ = st.columns([1.2, 1.2, 1.6])
+                        with c_qone1:
+                            png_one = xe_qr.tao_anh_tem_qr_png(rx)
+                            st.download_button(
+                                label=f"📥 Tải Ảnh Tem QR ({ma_xe_val}.png)",
+                                data=png_one,
+                                file_name=f"{xe_qr.bo_dau_slug(ma_xe_val)}_{xe_qr.bo_dau_slug(ten_hs_val)}.png",
+                                mime="image/png",
+                                use_container_width=True,
+                                key=f"xe6_dl_one_png_{ma_xe_val}"
+                            )
+                        with c_qone2:
+                            html_one = xe_qr.tao_html_in_tem_qr(r_match, f"{ma_xe_val} - {ten_hs_val}")
+                            st.download_button(
+                                label=f"🖨️ Tải File In A4 ({ma_xe_val}.html)",
+                                data=html_one.encode("utf-8"),
+                                file_name=f"Tem_QR_{xe_qr.bo_dau_slug(ma_xe_val)}.html",
+                                mime="text/html",
+                                use_container_width=True,
+                                key=f"xe6_dl_one_html_{ma_xe_val}"
+                            )
 
-        st.dataframe(
-            df_xe_show,
-            use_container_width=True,
-            height=300,
-            column_config={
-                "Mã xe": st.column_config.TextColumn("Mã xe", width="small"),
-                "Họ và tên": st.column_config.TextColumn("Học sinh", width="medium"),
-                "Lớp": st.column_config.TextColumn("Lớp", width="small"),
-                "Biển số xe": st.column_config.TextColumn("Biển số xe"),
-                "Loại xe": st.column_config.TextColumn("Loại xe"),
-                "Màu xe": st.column_config.TextColumn("Màu xe"),
-                "Nơi gửi xe": st.column_config.TextColumn("Nơi gửi"),
-                "GVCN": st.column_config.TextColumn("GVCN"),
-                "Họ tên Phụ huynh": st.column_config.TextColumn("Phụ huynh"),
-                "SĐT Phụ huynh": st.column_config.TextColumn("SĐT Phụ huynh"),
-            }
-        )
-
-        c_dl_xe, _ = st.columns([2, 3])
-        with c_dl_xe:
-            csv_xe = df_xe_show.to_csv(index=False, encoding='utf-8-sig').encode('utf-8-sig')
-            st.download_button(
-                label="📥 Xuất Danh Sách 648 Phương Tiện Xe (CSV/Excel)",
-                data=csv_xe,
-                file_name=f"danh_sach_xe_hoc_sinh_{datetime.now().strftime('%Y%m%d')}.csv",
-                mime="text/csv",
-                key="btn_dl_xe_csv_sec"
+            st.dataframe(
+                df_xe_show,
+                use_container_width=True,
+                hide_index=True,
+                height=300,
+                column_config={
+                    "Mã xe": st.column_config.TextColumn("Mã xe", width="small"),
+                    "Họ và tên": st.column_config.TextColumn("Học sinh", width="medium"),
+                    "Lớp": st.column_config.TextColumn("Lớp", width="small"),
+                    "Biển số xe": st.column_config.TextColumn("Biển số xe"),
+                    "Loại xe": st.column_config.TextColumn("Loại xe"),
+                    "Màu xe": st.column_config.TextColumn("Màu xe"),
+                    "Nơi gửi xe": st.column_config.TextColumn("Nơi gửi"),
+                    "GVCN": st.column_config.TextColumn("GVCN"),
+                    "Họ tên Phụ huynh": st.column_config.TextColumn("Phụ huynh"),
+                    "SĐT Phụ huynh": st.column_config.TextColumn("SĐT Phụ huynh"),
+                }
             )
 
-    c_xe_act1, c_xe_act2 = st.columns(2)
-    with c_xe_act1:
+            c_dl_x1, c_dl_x2, _ = st.columns([1.3, 1.3, 1.4])
+            with c_dl_x1:
+                st.download_button(
+                    label=f"📥 Xuất Danh Sách Đang Lọc ({len(df_xe_show)} Xe · Excel .XLSX)",
+                    data=xe_qr.xuat_df_ra_excel_bytes(df_xe_show, sheet_name="Danh_Sach_Xe"),
+                    file_name=f"danh_sach_xe_hoc_sinh_{datetime.now().strftime('%Y%m%d')}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True,
+                    key="xe6_btn_dl_xlsx_tra"
+                )
+            with c_dl_x2:
+                st.download_button(
+                    label=f"📄 Xuất Danh Sách Đang Lọc (.CSV)",
+                    data=df_xe_show.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
+                    file_name=f"danh_sach_xe_hoc_sinh_{datetime.now().strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                    key="xe6_btn_dl_csv_tra"
+                )
+
+        # Lập biên bản vi phạm ATGT
         with st.expander("🚨 Lập Biên Bản Vi Phạm Trật Tự ATGT (Theo Quy Chế Nhà Trường)", expanded=False):
-            ds_xe_sel = [f"{r.get('Mã xe', '')} - {r.get('Họ và tên', '')} ({r.get('Lớp', '')}) - {r.get('Biển số xe', '')}" for _, r in df_xe.head(60).iterrows()] if not df_xe.empty else ["XE-001 - Học sinh 10A1"]
-            xe_vp_selected = st.selectbox("Chọn Xe / Học sinh vi phạm:", ds_xe_sel, key="sel_xe_vp_sec")
+            ds_xe_sel = [f"{r.get('Mã xe', '')} - {r.get('Họ và tên', '')} ({str(r.get('Lớp', '')).replace(chr(10), '/')}) - {r.get('Biển số xe', '')}" for _, r in df_xe.iterrows()] if not df_xe.empty else ["XE-001 - Học sinh (10A1) - Chưa đăng ký"]
+            xe_vp_selected = st.selectbox("Chọn Xe / Học sinh vi phạm:", ds_xe_sel, key="xe6_sel_vp")
             loi_vp_xe = st.selectbox("Hành vi vi phạm giao thông:", [
                 "Không đội mũ bảo hiểm; pô nổ to; che biển số (-30đ)",
                 "Đi xe nhưng không khai báo, không dán mã QR cho xe (-20đ)",
@@ -1905,10 +1964,10 @@ def render_section_nen_nep(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai, u_info=N
                 "Để xe sai quy định trong nhà xe (-5đ)",
                 "Phóng nhanh, vượt ẩu, lạng lách, đánh võng, vượt đèn đỏ, độ xe (-50đ)",
                 "Vi phạm ATGT gây tai nạn giao thông (-60đ)"
-            ], key="loi_vp_xe_sec")
-            nguoi_lap_bb = st.text_input("Người lập biên bản:", value=f"{fullname_curr} (Đội Cờ đỏ / Trực ban)", key="nguoi_lap_bb_sec")
+            ], key="xe6_loi_vp")
+            nguoi_lap_bb = st.text_input("Người lập biên bản:", value=f"{fullname_curr} (Đội Cờ đỏ / Trực ban)", key="xe6_nguoi_lap_bb")
 
-            if st.button("🚨 Lưu Biên Bản & Trừ Điểm Thi Đua Chi Đoàn", type="primary", use_container_width=True, key="btn_save_vp_xe_sec"):
+            if st.button("🚨 Lưu Biên Bản & Trừ Điểm Thi Đua Chi Đoàn", type="primary", use_container_width=True, key="xe6_btn_save_vp"):
                 parts = xe_vp_selected.split(" - ")
                 mx_val = parts[0].strip() if len(parts) > 0 else "XE-000"
                 ten_val = parts[1].split("(")[0].strip() if len(parts) > 1 else ""
@@ -1924,76 +1983,457 @@ def render_section_nen_nep(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai, u_info=N
 
                 row_bb = {
                     "Ngày": datetime.now().strftime("%d/%m/%Y"),
-                    "Mã xe": mx_val,
-                    "Họ và tên": ten_val,
-                    "Lớp": lop_val,
-                    "Biển số xe": bs_val,
-                    "Lỗi vi phạm": loi_vp_xe,
-                    "Điểm trừ": tru_val,
-                    "Người lập biên bản": nguoi_lap_bb,
-                    "Trạng thái": "Đã trừ điểm ĐTN"
+                    "Mã xe": mx_val, "Họ và tên": ten_val, "Lớp": lop_val,
+                    "Biển số xe": bs_val, "Lỗi vi phạm": loi_vp_xe, "Điểm trừ": tru_val,
+                    "Người lập biên bản": nguoi_lap_bb, "Trạng thái": "Đã trừ điểm ĐTN"
                 }
                 df_new_bb = pd.DataFrame([row_bb])
                 if os.path.exists(f_vi_pham_xe):
-                    df_new_bb.to_csv(f_vi_pham_xe, mode='a', header=False, index=False, encoding='utf-8-sig')
+                    df_new_bb.to_csv(f_vi_pham_xe, mode="a", header=False, index=False, encoding="utf-8-sig")
                 else:
-                    df_new_bb.to_csv(f_vi_pham_xe, index=False, encoding='utf-8-sig')
+                    df_new_bb.to_csv(f_vi_pham_xe, index=False, encoding="utf-8-sig")
                 st.success(f"✅ Đã lập biên bản vi phạm cho xe **{mx_val}** ({ten_val} - {lop_val}) và ghi nhận trừ {tru_val}đ thi đua Chi đoàn!")
-                time.sleep(1)
                 st.rerun()
 
-    with c_xe_act2:
-        with st.expander("➕ Đăng Ký Cấp Mới Tem Mã QR Xe Cho Học Sinh", expanded=False):
-            c_nxe1, c_nxe2 = st.columns(2)
-            with c_nxe1:
-                new_ten_hs = st.text_input("Họ và tên học sinh:", key="new_xe_ten_sec")
-                new_lop_hs = st.selectbox("Chi đoàn:", ds_lop_all, key="new_xe_lop_sec")
-                new_loai_xe = st.selectbox("Loại phương tiện:", ["Xe đạp điện", "Xe máy điện", "Xe gắn máy 50cc", "Xe đạp thể thao"], key="new_xe_loai_sec")
-            with c_nxe2:
-                new_bien_so = st.text_input("Biển số xe (hoặc Chưa có biển):", value="24MD1-...", key="new_xe_bs_sec")
-                new_mau_xe = st.text_input("Màu sắc phương tiện:", value="Màu đen", key="new_xe_mau_sec")
-                new_sdt_ph = st.text_input("SĐT liên hệ Phụ huynh:", key="new_xe_sdt_ph_sec")
+        if not df_vp_xe.empty:
+            st.markdown("##### 📜 Lịch Sử Ghi Nhận Vi Phạm Giao Thông Gần Đây")
+            st.dataframe(df_vp_xe.tail(5).iloc[::-1], use_container_width=True, hide_index=True, height=150)
 
-            if st.button("🏷️ Cấp Tem Mã QR Mới & Lưu Hồ Sơ", use_container_width=True, key="btn_save_new_xe_sec"):
-                if new_ten_hs.strip():
-                    next_id_num = len(df_xe) + 1
-                    new_mx = f"XE-{next_id_num:03d}"
-                    row_new_xe = {
+    # -------------------------------------------------------------------------
+    # TAB 2: NHẬP BỔ SUNG XE ĐƠN LẺ & CẤP MÃ QR NGAY LẬP TỨC
+    # -------------------------------------------------------------------------
+    with tab_xe_add:
+        st.markdown("##### ➕ Đăng Ký Bổ Sung Phương Tiện & Cấp Tem Mã QR Ngay")
+        st.caption("Tự động sinh mã định danh XE-xxx nối tiếp, tự điền thông tin GVCN của lớp và xuất ngay Tem Mã QR PNG / A4 sau khi lưu.")
+
+        next_id_preview = xe_qr.sinh_ma_xe_tiep_theo(df_xe)
+        st.info(f"🏷️ Mã định danh xe tiếp theo hệ thống sẽ cấp tự động: **`XE-{next_id_preview:03d}`**")
+
+        with st.container(border=True):
+            c_n1, c_n2, c_n3 = st.columns(3)
+            with c_n1:
+                add_ten_hs = st.text_input("Họ và tên học sinh (*):", placeholder="VD: Nguyễn Văn An", key="xe6_add_ten")
+                add_lop_hs = st.selectbox("Chi đoàn / Lớp (*):", ds_lop_all, key="xe6_add_lop")
+                add_sdt_hs = st.text_input("SĐT Học sinh:", placeholder="09xxxxxxxx", key="xe6_add_sdt_hs")
+                add_dia_chi = st.text_input("Địa chỉ thường trú:", value="Bảo Hà - Lào Cai", key="xe6_add_dc")
+            with c_n2:
+                add_loai_xe = st.selectbox("Loại phương tiện:", ["Xe đạp điện", "Xe máy điện", "Xe gắn máy <50cc", "Xe đạp", "Khác"], key="xe6_add_loai")
+                add_bien_so = st.text_input("Biển số xe (để trống nếu chưa có):", placeholder="VD: 24MD1-123.45", key="xe6_add_bs")
+                add_mau_xe = st.text_input("Màu sắc / Nhãn hiệu:", value="Màu đen", key="xe6_add_mau")
+                add_noi_gui = st.selectbox("Nơi gửi xe:", ["Trong trường", "Nhà xe KTX Bán trú", "Ngoài trường"], key="xe6_add_noigui")
+            with c_n3:
+                gvcn_auto, sdt_gvcn_auto = xe_qr.lay_thong_tin_gvcn_lop(BASE_DIR, add_lop_hs)
+                add_ten_ph = st.text_input("Họ tên Phụ huynh:", placeholder="VD: Nguyễn Văn Bình", key="xe6_add_ten_ph")
+                add_sdt_ph = st.text_input("SĐT Phụ huynh (*):", placeholder="09xxxxxxxx", key="xe6_add_sdt_ph")
+                add_gvcn = st.text_input("GVCN lớp (Tự động tra cứu):", value=gvcn_auto, key="xe6_add_gvcn")
+                add_ghi_chu = st.text_input("Ghi chú (đi chung xe...):", placeholder="VD: Đi cùng anh/chị lớp...", key="xe6_add_gc")
+
+            if st.button("🏷️ Lưu Bổ Sung Xe & Sinh Tem Mã QR Ngay", type="primary", use_container_width=True, key="xe6_btn_add_single"):
+                if not add_ten_hs.strip():
+                    st.warning("⚠️ Vui lòng nhập Họ và tên học sinh!")
+                else:
+                    new_num = xe_qr.sinh_ma_xe_tiep_theo(df_xe)
+                    new_mx = f"XE-{new_num:03d}"
+                    row_new = {
                         "Mã xe": new_mx,
-                        "Họ và tên": new_ten_hs.strip(),
-                        "Lớp": new_lop_hs,
-                        "SĐT Học sinh": "",
-                        "Loại xe": new_loai_xe,
-                        "Biển số xe": new_bien_so.strip(),
-                        "Màu xe": new_mau_xe.strip(),
-                        "Nơi gửi xe": "Trong trường",
-                        "GVCN": f"Thầy/Cô GVCN {new_lop_hs}",
-                        "SĐT GVCN": "",
-                        "Họ tên Phụ huynh": "Phụ huynh HS",
-                        "SĐT Phụ huynh": new_sdt_ph.strip(),
-                        "Địa chỉ": "Bảo Hà - Lào Cai",
+                        "Họ và tên": add_ten_hs.strip(),
+                        "Lớp": add_lop_hs,
+                        "SĐT Học sinh": xe_qr.dinh_dang_sdt(add_sdt_hs),
+                        "Loại xe": add_loai_xe,
+                        "Biển số xe": add_bien_so.strip() if add_bien_so.strip() else "Chưa đăng ký",
+                        "Màu xe": add_mau_xe.strip() or "Đen",
+                        "Nơi gửi xe": add_noi_gui,
+                        "GVCN": add_gvcn.strip() or gvcn_auto,
+                        "SĐT GVCN": sdt_gvcn_auto,
+                        "Họ tên Phụ huynh": add_ten_ph.strip() or "Phụ huynh HS",
+                        "SĐT Phụ huynh": xe_qr.dinh_dang_sdt(add_sdt_ph),
+                        "Địa chỉ": add_dia_chi.strip() or "Bảo Hà - Lào Cai",
                         "Tình trạng": "Đủ điều kiện lưu hành",
                         "Số lần vi phạm": 0,
-                        "Ghi chú": "Cấp mới học kỳ 1"
+                        "Ghi chú": add_ghi_chu.strip() or f"Bổ sung ngày {datetime.now().strftime('%d/%m/%Y')}"
                     }
-                    df_save_new_xe = pd.DataFrame([row_new_xe])
-                    if os.path.exists(f_xe):
-                        df_save_new_xe.to_csv(f_xe, mode='a', header=False, index=False, encoding='utf-8-sig')
-                    else:
-                        df_save_new_xe.to_csv(f_xe, index=False, encoding='utf-8-sig')
-                    st.success(f"🎉 Đã cấp mã **{new_mx}** thành công cho học sinh **{new_ten_hs}** ({new_lop_hs})!")
-                    time.sleep(1)
+                    df_xe_up = pd.concat([df_xe, pd.DataFrame([row_new])], ignore_index=True) if not df_xe.empty else pd.DataFrame([row_new])
+                    xe_qr.luu_dong_bo_xe(df_xe_up, BASE_DIR, dir_nam_xe)
+                    st.session_state["xe6_last_added_row"] = row_new
+                    st.success(f"🎉 Đã bổ sung thành công phương tiện **[{new_mx}] {add_ten_hs.strip()} ({add_lop_hs})** và sinh mã QR!")
                     st.rerun()
-                else:
-                    st.warning("Vui lòng nhập Họ tên học sinh để cấp tem mã QR.")
 
-    if not df_vp_xe.empty:
-        st.markdown("##### 📜 Lịch Sử Ghi Nhận Vi Phạm Giao Thông Gần Đây")
-        st.dataframe(
-            df_vp_xe.tail(5).iloc[::-1],
-            use_container_width=True,
-            height=160
+        # Hiển thị ngay Tem Mã QR của xe vừa nhập bổ sung
+        if "xe6_last_added_row" in st.session_state and st.session_state["xe6_last_added_row"]:
+            r_last = st.session_state["xe6_last_added_row"]
+            qr_last_b64 = xe_qr.tao_anh_qr_base64(xe_qr.tao_noi_dung_qr_xe(r_last))
+            st.markdown("##### ✅ Tem Mã QR Xe Vừa Cấp Mới (Sẵn Sàng Tải & In Ngay)")
+            c_la1, c_la2 = st.columns([1.4, 1])
+            with c_la1:
+                st_html(f"""
+                <div style="background:#ECFDF5; border:2px solid #059669; border-radius:12px; padding:14px 18px; display:flex; align-items:center; gap:16px;">
+                    <img src="{qr_last_b64}" style="width:120px; height:120px; border-radius:6px; background:white; padding:4px; border:1px solid #A7F3D0;">
+                    <div style="font-size:13px; color:#0F172A; line-height:1.6;">
+                        <span style="background:#059669; color:white; font-weight:800; padding:2px 8px; border-radius:6px; font-size:12px;">{r_last['Mã xe']} · {r_last['Lớp']}</span>
+                        <div style="font-size:16px; font-weight:900; margin-top:4px;">{r_last['Họ và tên']}</div>
+                        <div>🛵 <b>Biển số:</b> {r_last['Biển số xe']} · <b>Loại:</b> {r_last['Loại xe']} ({r_last['Màu xe']})</div>
+                        <div>👨‍👩‍👧 <b>PH:</b> {r_last['Họ tên Phụ huynh']} ({r_last['SĐT Phụ huynh'] or 'Chưa có'})</div>
+                    </div>
+                </div>
+                """)
+            with c_la2:
+                png_last = xe_qr.tao_anh_tem_qr_png(r_last)
+                st.download_button(
+                    label=f"📥 Tải Ảnh Tem QR ({r_last['Mã xe']}.png)",
+                    data=png_last,
+                    file_name=f"{xe_qr.bo_dau_slug(r_last['Mã xe'])}_{xe_qr.bo_dau_slug(r_last['Họ và tên'])}.png",
+                    mime="image/png",
+                    use_container_width=True,
+                    key="xe6_dl_last_added_png"
+                )
+                html_last = xe_qr.tao_html_in_tem_qr(pd.DataFrame([r_last]), f"{r_last['Mã xe']} - {r_last['Họ và tên']}")
+                st.download_button(
+                    label=f"🖨️ Tải File In A4 ({r_last['Mã xe']}.html)",
+                    data=html_last.encode("utf-8"),
+                    file_name=f"Tem_QR_{xe_qr.bo_dau_slug(r_last['Mã xe'])}.html",
+                    mime="text/html",
+                    use_container_width=True,
+                    key="xe6_dl_last_added_html"
+                )
+
+    # -------------------------------------------------------------------------
+    # TAB 3: NHẬP DANH SÁCH XE TỪ FILE EXCEL & TẠO MÃ QR HÀNG LOẠT
+    # -------------------------------------------------------------------------
+    with tab_xe_excel:
+        st.markdown("##### 📂 Nhập Danh Sách Xe Hàng Loạt Từ File Excel (.XLSX / .XLS / .CSV) & Tự Động Sinh Mã QR")
+        st.caption("Hỗ trợ nhập 1 lớp (1 sheet) hoặc nhiều lớp cùng lúc (nhiều sheet). Tự động nhận diện tiêu đề cột, tự điền thông tin Phụ huynh/GVCN, chống trùng lặp và tạo ngay file in Tem QR hàng loạt.")
+
+        c_ex_top1, c_ex_top2 = st.columns([1.2, 1.8])
+        with c_ex_top1:
+            st.download_button(
+                label="📥 Bước 1: Tải File Excel Biểu Mẫu Chuẩn (.XLSX)",
+                data=xe_qr.tao_file_excel_mau_xe(),
+                file_name="Mau_Nhap_Danh_Sach_Xe_THPT2_BaoYen.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+                key="xe6_btn_dl_mau_excel"
+            )
+        with c_ex_top2:
+            lop_mac_dinh_excel = st.selectbox(
+                "Lớp mặc định (dùng khi file Excel không có cột Lớp hoặc tên Sheet không ghi lớp):",
+                ["Tự nhận diện theo cột Lớp / tên Sheet"] + ds_lop_all,
+                key="xe6_excel_default_lop"
+            )
+
+        uploaded_xe_excel = st.file_uploader(
+            "Bước 2: Tải lên file Excel (.xlsx, .xls) hoặc CSV danh sách xe cần nhập & tạo mã QR:",
+            type=["xlsx", "xls", "csv"],
+            key="xe6_file_uploader_excel"
         )
+
+        if uploaded_xe_excel is not None:
+            try:
+                raw_sheets = {}
+                if uploaded_xe_excel.name.lower().endswith(".csv"):
+                    raw_sheets["CSV"] = pd.read_csv(uploaded_xe_excel, encoding="utf-8-sig", dtype=str).fillna("")
+                else:
+                    xl = pd.ExcelFile(uploaded_xe_excel)
+                    if len(xl.sheet_names) > 1:
+                        chon_sh = st.selectbox(
+                            "📑 File Excel có nhiều Sheet, chọn phạm vi đọc:",
+                            ["⭐ Đọc tất cả các Sheet"] + xl.sheet_names,
+                            key="xe6_excel_sel_sheet"
+                        )
+                        if chon_sh == "⭐ Đọc tất cả các Sheet":
+                            for sn in xl.sheet_names:
+                                raw_sheets[sn] = pd.read_excel(xl, sheet_name=sn, dtype=str).fillna("")
+                        else:
+                            raw_sheets[chon_sh] = pd.read_excel(xl, sheet_name=chon_sh, dtype=str).fillna("")
+                    else:
+                        raw_sheets[xl.sheet_names[0]] = pd.read_excel(xl, sheet_name=xl.sheet_names[0], dtype=str).fillna("")
+
+                fallback_lop = "" if lop_mac_dinh_excel.startswith("Tự nhận diện") else lop_mac_dinh_excel
+                df_imp = xe_qr.doc_va_chuan_hoa_excel_xe(raw_sheets, BASE_DIR, default_lop_fallback=fallback_lop)
+
+                if df_imp.empty:
+                    st.warning("⚠️ Không tìm thấy dòng dữ liệu học sinh/phương tiện hợp lệ trong file tải lên. Thầy/Cô hãy kiểm tra file có cột `Họ và tên` hoặc tải Biểu Mẫu Chuẩn ở Bước 1 nhé!")
+                else:
+                    c_md1, c_md2 = st.columns(2)
+                    with c_md1:
+                        mode_imp = st.radio(
+                            "Chế độ nạp dữ liệu:",
+                            [
+                                "➕ Nhập bổ sung & Cập nhật (Khuyên dùng — giữ nguyên xe cũ)",
+                                "🔄 Ghi đè toàn bộ danh sách xe bằng file mới"
+                            ],
+                            key="xe6_excel_mode"
+                        )
+                    is_bo_sung = "bổ sung" in mode_imp.lower()
+
+                    with c_md2:
+                        if is_bo_sung:
+                            dup_rule = st.radio(
+                                "Khi gặp xe ĐÃ CÓ (trùng Biển số hoặc Họ tên + Lớp):",
+                                [
+                                    "🔄 Cập nhật thông tin mới (giữ nguyên Mã xe cũ)",
+                                    "🛡️ Bỏ qua xe đã có (chỉ thêm xe mới)",
+                                    "➕ Thêm tất cả & cấp mã XE mới"
+                                ],
+                                key="xe6_excel_dup_rule"
+                            )
+                        else:
+                            dup_rule = None
+
+                    # Phân tích trùng lặp
+                    list_moi, list_cap_nhat, list_bo_qua = [], [], []
+                    if is_bo_sung and not df_xe.empty:
+                        dict_bs_cu = {}
+                        dict_hs_cu = {}
+                        for idx_o, r_o in df_xe.iterrows():
+                            bs_o = str(r_o.get("Biển số xe", "")).strip().upper()
+                            if bs_o and bs_o not in ["", "NAN", "CHƯA ĐĂNG KÝ", "CHƯA ĐĂNG KÝ BIỂN", "KHÔNG CÓ"]:
+                                dict_bs_cu[bs_o] = idx_o
+                            tk_o = str(r_o.get("Họ và tên", "")).strip().lower()
+                            lk_o = str(r_o.get("Lớp", "")).strip().upper()
+                            if tk_o and lk_o:
+                                dict_hs_cu[(tk_o, lk_o)] = idx_o
+
+                        for _, r_i in df_imp.iterrows():
+                            bs_k = str(r_i.get("Biển số xe", "")).strip().upper()
+                            tk_i = str(r_i.get("Họ và tên", "")).strip().lower()
+                            lk_i = str(r_i.get("Lớp", "")).strip().upper()
+                            matched = dict_bs_cu.get(bs_k) if bs_k in dict_bs_cu else dict_hs_cu.get((tk_i, lk_i))
+
+                            if matched is not None:
+                                if dup_rule and "Cập nhật" in dup_rule:
+                                    r_old = df_xe.loc[matched].to_dict()
+                                    list_cap_nhat.append({
+                                        "idx_old": matched,
+                                        "ma_xe": r_old.get("Mã xe", ""),
+                                        "row_imp": r_i.to_dict()
+                                    })
+                                elif dup_rule and "Bỏ qua" in dup_rule:
+                                    list_bo_qua.append(r_i.to_dict())
+                                else:
+                                    list_moi.append(r_i.to_dict())
+                            else:
+                                list_moi.append(r_i.to_dict())
+                    else:
+                        list_moi = df_imp.to_dict("records")
+
+                    c_pv1, c_pv2, c_pv3 = st.columns(3)
+                    c_pv1.metric("🟢 Xe MỚI sẽ cấp mã QR", f"{len(list_moi)} xe")
+                    c_pv2.metric("🔄 Xe TRÙNG sẽ cập nhật", f"{len(list_cap_nhat)} xe" if (dup_rule and "Cập nhật" in dup_rule) else f"{len(list_bo_qua)} bỏ qua")
+                    c_pv3.metric("📊 Tổng dòng đọc từ Excel", f"{len(df_imp)} xe")
+
+                    st.dataframe(df_imp[["Họ và tên", "Lớp", "Loại xe", "Biển số xe", "Màu xe", "Nơi gửi xe", "Họ tên Phụ huynh", "SĐT Phụ huynh"]].head(50), use_container_width=True, hide_index=True, height=220)
+
+                    co_nap = (len(list_moi) > 0 or len(list_cap_nhat) > 0) if is_bo_sung else (len(list_moi) > 0)
+                    if st.button(f"🚀 Bước 3: Xác Nhận Nạp {len(list_moi)} Xe Mới & Cập Nhật {len(list_cap_nhat)} Xe + Sinh Mã QR", type="primary", use_container_width=True, disabled=not co_nap, key="xe6_btn_confirm_excel"):
+                        df_work = df_xe.copy() if (is_bo_sung and not df_xe.empty) else pd.DataFrame(columns=xe_qr.COT_CHUAN_XE)
+                        batch_rows = []
+
+                        # 1. Cập nhật xe trùng
+                        for it in list_cap_nhat:
+                            idx_o = it["idx_old"]
+                            r_imp_d = it["row_imp"]
+                            for col_u in ["Biển số xe", "Loại xe", "Màu xe", "Nơi gửi xe", "SĐT Học sinh", "GVCN", "SĐT GVCN", "Họ tên Phụ huynh", "SĐT Phụ huynh", "Địa chỉ", "Ghi chú"]:
+                                val_new = str(r_imp_d.get(col_u, "")).strip()
+                                if val_new and val_new.lower() not in ["nan", "none"]:
+                                    if col_u == "Biển số xe" and val_new == "Chưa đăng ký" and str(df_work.at[idx_o, col_u]).strip() not in ["", "Chưa đăng ký"]:
+                                        continue
+                                    df_work.at[idx_o, col_u] = val_new
+                            batch_rows.append(df_work.loc[idx_o].to_dict())
+
+                        # 2. Cấp mã nối tiếp cho xe mới
+                        next_code = xe_qr.sinh_ma_xe_tiep_theo(df_work) if is_bo_sung else 1
+                        new_rows_with_code = []
+                        for r_m in list_moi:
+                            r_copy = dict(r_m)
+                            r_copy["Mã xe"] = f"XE-{next_code:03d}"
+                            next_code += 1
+                            new_rows_with_code.append(r_copy)
+                            batch_rows.append(r_copy)
+
+                        if new_rows_with_code:
+                            df_work = pd.concat([df_work, pd.DataFrame(new_rows_with_code)], ignore_index=True)
+
+                        xe_qr.luu_dong_bo_xe(df_work, BASE_DIR, dir_nam_xe)
+                        st.session_state["xe6_last_excel_batch"] = batch_rows
+                        st.success(f"🎉 Đã nạp thành công **{len(new_rows_with_code)} xe mới** & cập nhật **{len(list_cap_nhat)} xe**! Tổng số xe toàn trường hiện tại: **{len(df_work)} xe**. Các nút xuất Tem Mã QR cho lô xe vừa nhập đã sẵn sàng bên dưới!")
+                        st.rerun()
+
+            except Exception as ex_err:
+                st.error(f"❌ Lỗi đọc file Excel/CSV: {ex_err}")
+
+        # Khu vực xuất ngay Tem Mã QR cho lô xe vừa nhập từ Excel
+        if "xe6_last_excel_batch" in st.session_state and st.session_state["xe6_last_excel_batch"]:
+            df_batch = pd.DataFrame(st.session_state["xe6_last_excel_batch"])
+            st.markdown("---")
+            st.markdown(f"##### 🏷️ Xuất Ngay Mã QR Cho Lô **{len(df_batch)} Xe** Vừa Nhập Từ Excel")
+            c_bx1, c_bx2, c_bx3 = st.columns(3)
+            with c_bx1:
+                html_batch = xe_qr.tao_html_in_tem_qr(df_batch, f"Lô Nhập Excel ({len(df_batch)} xe)")
+                st.download_button(
+                    label=f"🖨️ Tải File In Tem QR A4 ({len(df_batch)} Tem)",
+                    data=html_batch.encode("utf-8"),
+                    file_name=f"Tem_QR_Lo_Nhap_Excel_{datetime.now().strftime('%Y%m%d_%H%M')}.html",
+                    mime="text/html",
+                    type="primary",
+                    use_container_width=True,
+                    key="xe6_dl_batch_html"
+                )
+            with c_bx2:
+                if len(df_batch) <= 80 or st.checkbox("Tạo gói ZIP ảnh PNG cho lô lớn", value=False, key="xe6_ck_zip_batch"):
+                    zip_batch = xe_qr.tao_zip_anh_qr_theo_lop(df_batch)
+                    st.download_button(
+                        label=f"📦 Tải Bộ Ảnh Tem QR (.ZIP PNG)",
+                        data=zip_batch,
+                        file_name=f"Anh_QR_Lo_Nhap_Excel_{datetime.now().strftime('%Y%m%d_%H%M')}.zip",
+                        mime="application/zip",
+                        use_container_width=True,
+                        key="xe6_dl_batch_zip"
+                    )
+            with c_bx3:
+                st.download_button(
+                    label="📥 Tải Excel Danh Sách Đã Cấp Mã (.XLSX)",
+                    data=xe_qr.xuat_df_ra_excel_bytes(df_batch, sheet_name="Xe_Moi_Cap_Ma"),
+                    file_name=f"DS_Xe_Da_Cap_Ma_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True,
+                    key="xe6_dl_batch_xlsx"
+                )
+
+    # -------------------------------------------------------------------------
+    # TAB 4: XUẤT & IN TEM MÃ QR CHO HỌC SINH THEO TỪNG LỚP
+    # -------------------------------------------------------------------------
+    with tab_xe_export:
+        st.markdown("##### 🖨️ Xuất & In Tem Mã QR Phương Tiện Học Sinh Theo Từng Lớp")
+        st.caption("Chọn 1 lớp, nhiều lớp, theo khối hoặc toàn trường để xuất File In Decal A4, gói ảnh PNG rời gửi Zalo GVCN và xem trước trực tiếp lưới tem QR.")
+
+        if not df_xe.empty:
+            # Đếm số xe thực tế theo từng lớp trong 21 lớp
+            lop_counts = {lp: len(xe_qr.loc_xe_theo_lop(df_xe, [lp])) for lp in ds_lop_all}
+
+            c_ex1, c_ex2 = st.columns([1.2, 1.8])
+            with c_ex1:
+                pham_vi_qr = st.radio(
+                    "Chọn phạm vi xuất mã QR:",
+                    ["🏫 Theo từng Lớp (1 lớp)", "📚 Chọn nhiều Lớp cùng lúc", "🏛️ Theo Khối lớp", "🌐 Toàn trường"],
+                    index=0,
+                    key="xe6_exp_scope"
+                )
+            with c_ex2:
+                df_exp = pd.DataFrame(columns=xe_qr.COT_CHUAN_XE)
+                tieu_de_exp = ""
+                slug_exp = "Toan_Truong"
+
+                if "1 lớp" in pham_vi_qr:
+                    lop_labels = [f"{lp} ({lop_counts[lp]} xe)" for lp in ds_lop_all]
+                    sel_lop_lbl = st.selectbox("Chọn lớp cần xuất mã QR:", lop_labels, key="xe6_exp_1lop")
+                    lop_chon = sel_lop_lbl.split(" (")[0].strip()
+                    df_exp = xe_qr.loc_xe_theo_lop(df_xe, [lop_chon])
+                    tieu_de_exp = f"Lớp {lop_chon}"
+                    slug_exp = f"Lop_{lop_chon}"
+                elif "nhiều Lớp" in pham_vi_qr:
+                    sel_multi_lop = st.multiselect("Chọn các lớp cần xuất mã QR:", ds_lop_all, default=["10A1", "10A2"], key="xe6_exp_multilop")
+                    df_exp = xe_qr.loc_xe_theo_lop(df_xe, sel_multi_lop)
+                    tieu_de_exp = "Các lớp: " + (", ".join(sel_multi_lop) if sel_multi_lop else "Chưa chọn")
+                    slug_exp = "Nhieu_Lop_" + "_".join(sel_multi_lop[:4]) if sel_multi_lop else "Nhieu_Lop"
+                elif "Khối" in pham_vi_qr:
+                    sel_khoi_qr = st.selectbox("Chọn Khối lớp:", ["Khối 10", "Khối 11", "Khối 12"], key="xe6_exp_khoi")
+                    k_prefix = sel_khoi_qr.replace("Khối ", "").strip()
+                    lops_in_k = [lp for lp in ds_lop_all if lp.startswith(k_prefix)]
+                    df_exp = xe_qr.loc_xe_theo_lop(df_xe, lops_in_k)
+                    tieu_de_exp = sel_khoi_qr
+                    slug_exp = f"Khoi_{k_prefix}"
+                else:
+                    df_exp = df_xe.copy()
+                    tieu_de_exp = f"Toàn trường ({len(df_xe)} xe)"
+                    slug_exp = "Toan_Truong"
+
+                st.info(f"📌 Phạm vi đang chọn: **{tieu_de_exp}** — Tổng cộng **`{len(df_exp)}` phương tiện** sẵn sàng xuất mã QR.")
+
+            if not df_exp.empty:
+                is_large_batch = len(df_exp) > 80
+                san_sang_xuat = True
+                if is_large_batch:
+                    san_sang_xuat = st.checkbox(
+                        f"⚙️ Kích hoạt tạo gói file In A4 & ZIP ảnh PNG cho phạm vi lớn ({len(df_exp)} tem — mất khoảng 2–4 giây)",
+                        value=False,
+                        key="xe6_exp_enable_large"
+                    )
+
+                c_out1, c_out2, c_out3 = st.columns(3)
+                with c_out1:
+                    if san_sang_xuat:
+                        html_in_lop = xe_qr.tao_html_in_tem_qr(df_exp, tieu_de_exp)
+                        st.download_button(
+                            label=f"🖨️ Tải File In Tem QR A4 ({len(df_exp)} Tem · HTML)",
+                            data=html_in_lop.encode("utf-8"),
+                            file_name=f"Tem_Ma_QR_{slug_exp}_THPT2_BaoYen.html",
+                            mime="text/html",
+                            type="primary",
+                            use_container_width=True,
+                            key=f"xe6_dl_html_{slug_exp}_{len(df_exp)}"
+                        )
+                    else:
+                        st.button(f"🖨️ Tải File In Tem QR A4 ({len(df_exp)} Tem)", disabled=True, use_container_width=True, key="xe6_dis_html")
+
+                with c_out2:
+                    if san_sang_xuat:
+                        zip_in_lop = xe_qr.tao_zip_anh_qr_theo_lop(df_exp)
+                        st.download_button(
+                            label=f"📦 Tải Bộ Ảnh Tem QR Rời (.ZIP PNG)",
+                            data=zip_in_lop,
+                            file_name=f"Bo_Anh_QR_{slug_exp}_THPT2_BaoYen.zip",
+                            mime="application/zip",
+                            use_container_width=True,
+                            key=f"xe6_dl_zip_{slug_exp}_{len(df_exp)}"
+                        )
+                    else:
+                        st.button("📦 Tải Bộ Ảnh Tem QR Rời (.ZIP PNG)", disabled=True, use_container_width=True, key="xe6_dis_zip")
+
+                with c_out3:
+                    st.download_button(
+                        label=f"📥 Tải Danh Sách Xe {tieu_de_exp} (.XLSX)",
+                        data=xe_qr.xuat_df_ra_excel_bytes(df_exp, sheet_name=slug_exp[:30]),
+                        file_name=f"Danh_Sach_Xe_{slug_exp}_{datetime.now().strftime('%Y%m%d')}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True,
+                        key=f"xe6_dl_xlsx_{slug_exp}_{len(df_exp)}"
+                    )
+
+                # Xem trước lưới tem QR trực tiếp trên màn hình (có phân trang mượt)
+                st.markdown("##### 👀 Xem Trước Lưới Tem Mã QR Trực Tiếp (Quét Thử Ngay Bằng Điện Thoại)")
+                c_pg1, c_pg2 = st.columns([1, 2])
+                with c_pg1:
+                    per_page = st.selectbox("Số tem mỗi trang:", [12, 24, 48], index=0, key="xe6_exp_per_page")
+                total_pages = max(1, (len(df_exp) + per_page - 1) // per_page)
+                with c_pg2:
+                    cur_page = st.number_input(f"Trang hiển thị (1 – {total_pages}):", min_value=1, max_value=total_pages, value=1, step=1, key="xe6_exp_page")
+
+                st_idx = (cur_page - 1) * per_page
+                en_idx = min(st_idx + per_page, len(df_exp))
+                df_page_qr = df_exp.iloc[st_idx:en_idx]
+
+                grid_cols = st.columns(3)
+                for i_q, (_, r_q) in enumerate(df_page_qr.iterrows()):
+                    qr_img_b64 = xe_qr.tao_anh_qr_base64(xe_qr.tao_noi_dung_qr_xe(r_q))
+                    lop_q = str(r_q.get("Lớp", "")).replace(chr(10), " / ")
+                    bs_q = str(r_q.get("Biển số xe", "")).strip() or "Chưa đăng ký"
+                    sdt_ph_q = xe_qr.dinh_dang_sdt(r_q.get("SĐT Phụ huynh", "")) or "Chưa có"
+                    with grid_cols[i_q % 3]:
+                        st_html(f"""
+                        <div style="background:white; border:1.5px dashed #0D5C75; border-radius:10px; padding:10px; margin-bottom:10px; text-align:center; box-shadow:0 2px 5px rgba(0,0,0,0.03);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:4px; margin-bottom:6px; font-size:10.5px;">
+                                <b style="color:#0D5C75;">THPT SỐ 2 BẢO YÊN</b>
+                                <span style="background:#0D5C75; color:white; padding:1px 6px; border-radius:4px; font-weight:800;">{r_q.get('Mã xe', '')} · {lop_q}</span>
+                            </div>
+                            <img src="{qr_img_b64}" style="width:118px; height:118px; display:block; margin:4px auto;">
+                            <div style="font-size:12.5px; font-weight:900; color:#92400E; background:#FEF3C7; display:inline-block; padding:1px 8px; border-radius:4px; margin:3px 0;">{bs_q}</div>
+                            <div style="font-size:12px; font-weight:800; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{r_q.get('Họ và tên', '')}</div>
+                            <div style="font-size:10.5px; color:#475569; margin-top:2px;">{r_q.get('Loại xe', '')} ({r_q.get('Màu xe', '')})</div>
+                            <div style="font-size:10.5px; color:#059669; font-weight:600;">☎️ PH: {sdt_ph_q}</div>
+                        </div>
+                        """)
+            else:
+                st.info("Không có phương tiện nào trong phạm vi lớp đã chọn.")
 
     # =========================================================================
     # THƯ MỤC 4: 📜 SỔ ĐOÀN VIÊN ĐIỆN TỬ & CÔNG TÁC ĐOÀN (#so-doan-vien)
