@@ -6,6 +6,7 @@ Phiên bản kiến trúc đa kênh (9 Kênh & Thư mục tác nghiệp chuẩn 
 Tham khảo và tinh chỉnh theo chuẩn Cổng điều hành số giáo dục hiện đại.
 """
 import os
+import re
 import time
 import json
 import pandas as pd
@@ -14,8 +15,20 @@ import streamlit as st
 import urllib.parse
 
 def st_html(html_str):
-    """Render HTML an toàn, loại bỏ khoảng trắng đầu dòng để tránh Markdown biến thành code block"""
+    """Render HTML an toàn, tự động bảo toàn token phiên đăng nhập trên mọi liên kết ?kenh=..."""
     cleaned = "\n".join(line.strip() for line in str(html_str).strip().splitlines())
+    try:
+        if st.session_state.get("user_login", {}).get("logged_in", False):
+            tok = st.session_state.get("active_session_token") or st.query_params.get("token", "")
+            if tok:
+                tok_enc = urllib.parse.quote(str(tok), safe="")
+                def _append_tok(m):
+                    q_k = m.group(1)
+                    h_part = m.group(2) or ""
+                    return f'href="?kenh={q_k}&token={tok_enc}{h_part}"'
+                cleaned = re.sub(r'href="\?kenh=(\d+)(#[^"]*)?"', _append_tok, cleaned)
+    except Exception:
+        pass
     st.markdown(cleaned, unsafe_allow_html=True)
 
 def render_guest_lock_box(chuc_nang_str="tác nghiệp và chỉnh sửa dữ liệu"):
@@ -497,11 +510,20 @@ def render_sticky_nav_bar(active_id=None):
     """
     st_html(nav_html)
 
-    # Đoạn mã JavaScript SPA Switcher chuyển kênh tức thì (0ms, không reload trình duyệt)
+    # Đoạn mã JavaScript SPA Switcher chuyển kênh tức thì (0ms, không reload, giữ nguyên phiên đăng nhập)
     js_switcher = r"""
     <span class="spa-switcher-anchor" style="display:none;"></span>
     <script>
     (function() {
+        function getCurrentToken() {
+            try {
+                var p = new URLSearchParams(window.location.search);
+                var t = p.get('token');
+                if (t) return t;
+                return localStorage.getItem('thpt2_saved_token') || sessionStorage.getItem('thpt2_saved_token') || '';
+            } catch(e) { return ''; }
+        }
+
         function activateKenhPanel(kId, target) {
             var allPanels = document.querySelectorAll('div[class*="st-key-kenh_panel_"]');
             allPanels.forEach(function(p) {
@@ -527,7 +549,7 @@ def render_sticky_nav_bar(active_id=None):
                 a.addEventListener('click', function(e) {
                     var href = this.getAttribute('href');
                     if (!href) return;
-                    var m = href.match(/\?kenh=(\d+)(?:#(.*))?/);
+                    var m = href.match(/\?kenh=(\d+)(?:&[^#]*)?(?:#(.*))?/);
                     if (!m) return;
                     
                     var kId = m[1];
@@ -551,10 +573,18 @@ def render_sticky_nav_bar(active_id=None):
                             parentTab.classList.add('active');
                         } else if (a.classList.contains('shortcut-home')) {
                             a.classList.add('active');
+                        } else {
+                            var navMatch = document.querySelector('.portal-shortcuts a[href*="?kenh=' + kId + '"]');
+                            if (navMatch) {
+                                var ng = navMatch.closest('.shortcut-group');
+                                var pt = ng ? ng.querySelector('.shortcut-parent') : navMatch;
+                                if (pt) pt.classList.add('active');
+                            }
                         }
                         
-                        // 4. Cập nhật URL trình duyệt mà không reload
-                        var newUrl = '?kenh=' + kId + (hash ? '#' + hash : '');
+                        // 4. Cập nhật URL trình duyệt mà không reload, GIỮ NGUYÊN TOKEN ĐĂNG NHẬP
+                        var tok = getCurrentToken();
+                        var newUrl = '?kenh=' + kId + (tok ? '&token=' + encodeURIComponent(tok) : '') + (hash ? '#' + hash : '');
                         if (window.history && window.history.pushState) {
                             window.history.pushState({kenh: kId}, '', newUrl);
                         }
@@ -564,7 +594,7 @@ def render_sticky_nav_bar(active_id=None):
                             setTimeout(function() {
                                 var el = document.getElementById(hash);
                                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }, 50);
+                            }, 60);
                         } else {
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
@@ -576,42 +606,50 @@ def render_sticky_nav_bar(active_id=None):
             });
         }
 
-        window.addEventListener('popstate', function() {
-            var p = new URLSearchParams(window.location.search);
-            var kId = p.get('kenh') || '1';
-            var hash = window.location.hash ? window.location.hash.substring(1) : '';
-            var target = document.querySelector('div[class*="st-key-kenh_panel_' + kId + '"]');
-            if (target) {
-                activateKenhPanel(kId, target);
-                
-                document.querySelectorAll('.shortcut-parent, .shortcut-home').forEach(function(el) {
-                    el.classList.remove('active');
-                });
-                var activeLink = document.querySelector('a[href*="?kenh=' + kId + '"]');
-                if (activeLink) {
-                    var group = activeLink.closest('.shortcut-group');
-                    var parentTab = group ? group.querySelector('.shortcut-parent') : activeLink;
-                    if (parentTab) parentTab.classList.add('active');
+        if (!window._thpt2PopstateBound) {
+            window._thpt2PopstateBound = true;
+            window.addEventListener('popstate', function() {
+                var p = new URLSearchParams(window.location.search);
+                var kId = p.get('kenh') || '1';
+                var hash = window.location.hash ? window.location.hash.substring(1) : '';
+                var target = document.querySelector('div[class*="st-key-kenh_panel_' + kId + '"]');
+                if (target) {
+                    activateKenhPanel(kId, target);
+                    
+                    document.querySelectorAll('.shortcut-parent, .shortcut-home').forEach(function(el) {
+                        el.classList.remove('active');
+                    });
+                    var activeLink = document.querySelector('.portal-shortcuts a[href*="?kenh=' + kId + '"]');
+                    if (activeLink) {
+                        var group = activeLink.closest('.shortcut-group');
+                        var parentTab = group ? group.querySelector('.shortcut-parent') : activeLink;
+                        if (parentTab) parentTab.classList.add('active');
+                    }
+                    if (hash) {
+                        var el = document.getElementById(hash);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    window.dispatchEvent(new Event('resize'));
                 }
-                if (hash) {
-                    var el = document.getElementById(hash);
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-                window.dispatchEvent(new Event('resize'));
-            }
-        });
+            });
+        }
 
+        window.initKenhSwitcher = initKenhSwitcher;
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initKenhSwitcher);
         } else {
             initKenhSwitcher();
         }
-        setInterval(initKenhSwitcher, 350);
+        if (!window._thpt2SwitcherInterval) {
+            window._thpt2SwitcherInterval = setInterval(initKenhSwitcher, 350);
+        }
     })();
     </script>
-    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E" onload="if(window.initKenhSwitcher) window.initKenhSwitcher();" style="display:none;" />
     """
-    st_html(js_switcher)
+    try:
+        st.html(js_switcher, unsafe_allow_javascript=True)
+    except TypeError:
+        st_html(js_switcher)
 # =============================================================================
 # 3. HERO BANNER
 # =============================================================================

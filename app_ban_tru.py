@@ -1,6 +1,9 @@
 ﻿import secrets
 import random
 import importlib
+import hmac
+import hashlib
+import time as _time_auth
 import streamlit as st
 import pandas as pd
 from datetime import date, datetime
@@ -523,9 +526,10 @@ if not os.path.exists(FILE_TAI_KHOAN):
 df_tai_khoan = pd.read_csv(FILE_TAI_KHOAN, encoding='utf-8-sig').fillna("")
 
 # ========================================================
-# 2. XỬ LÝ GHI NHỚ ĐĂNG NHẬP & XÁC THỰC CON NGƯỜI
+# 2. XỬ LÝ ĐĂNG NHẬP 1 LẦN DUY NHẤT (SSO) XUYÊN SUỐT 9 KÊNH
 # ========================================================
 FILE_PHIEN_GHI_NHO = os.path.join(BASE_DIR, "phien_dang_nhap_ghi_nho.json")
+_AUTH_HMAC_SECRET = b"THPT2_BAOYEN_PORTAL_SSO_SECRET_2026_V2"
 
 def doc_phien_ghi_nho():
     if os.path.exists(FILE_PHIEN_GHI_NHO):
@@ -570,23 +574,75 @@ def xoa_phien_ghi_nho(token):
                 except Exception:
                     pass
 
-# Kiểm tra tài khoản đã ghi nhớ trên thiết bị
-token_curr = st.query_params.get("token", "")
-tai_khoan_ghi_nho = None
+def tao_token_phien(username, han_ngay=30):
+    """Tạo token đăng nhập ký số HMAC-SHA256 bền vững (giữ phiên xuyên suốt mọi kênh & cả trên Cloud)"""
+    exp_ts = int(_time_auth.time()) + int(han_ngay) * 86400
+    payload_str = f"{str(username).strip().lower()}|{exp_ts}"
+    payload_b64 = base64.urlsafe_b64encode(payload_str.encode("utf-8")).decode("ascii").rstrip("=")
+    sig = hmac.new(_AUTH_HMAC_SECRET, payload_b64.encode("ascii"), hashlib.sha256).hexdigest()[:24]
+    return f"t2_{payload_b64}.{sig}"
 
-if token_curr:
-    phien_all = doc_phien_ghi_nho()
-    if token_curr in phien_all:
-        u_info = phien_all[token_curr]
-        user_matches = df_tai_khoan[df_tai_khoan["Tên đăng nhập"].str.lower() == str(u_info["username"]).lower()]
-        if not user_matches.empty:
-            row_match = user_matches.iloc[0]
-            if str(row_match.get("Trạng thái", "")) != "Tạm khóa":
-                tai_khoan_ghi_nho = row_match
-            else:
-                xoa_phien_ghi_nho(token_curr)
-        else:
-            xoa_phien_ghi_nho(token_curr)
+def xac_thuc_token_phien(token_str, df_tk):
+    """Xác thực token ký số (hoặc token file cũ) và trả về bản ghi tài khoản hợp lệ"""
+    tok = str(token_str or "").strip()
+    if not tok:
+        return None
+    revoked = st.session_state.get("revoked_tokens", set())
+    if tok in revoked:
+        return None
+
+    username_found = None
+    # 1. Xác thực token ký số HMAC-SHA256
+    if tok.startswith("t2_") and "." in tok:
+        try:
+            body, sig_in = tok[3:].split(".", 1)
+            sig_exp = hmac.new(_AUTH_HMAC_SECRET, body.encode("ascii"), hashlib.sha256).hexdigest()[:24]
+            if hmac.compare_digest(sig_in, sig_exp):
+                pad = "=" * ((4 - len(body) % 4) % 4)
+                decoded = base64.urlsafe_b64decode((body + pad).encode("ascii")).decode("utf-8")
+                u_part, exp_part = decoded.rsplit("|", 1)
+                if int(exp_part) >= int(_time_auth.time()):
+                    username_found = u_part.strip().lower()
+        except Exception:
+            username_found = None
+
+    # 2. Tương thích ngược với token lưu file JSON cũ
+    if not username_found:
+        phien_all = doc_phien_ghi_nho()
+        if tok in phien_all:
+            username_found = str(phien_all[tok].get("username", "")).strip().lower()
+
+    if not username_found:
+        return None
+
+    user_matches = df_tk[df_tk["Tên đăng nhập"].astype(str).str.strip().str.lower() == username_found]
+    if not user_matches.empty:
+        row_match = user_matches.iloc[0]
+        if str(row_match.get("Trạng thái", "")) != "Tạm khóa":
+            return row_match
+    return None
+
+def _set_logged_in_session(row_u, tok_val, remember_flag=True):
+    """Thiết lập trạng thái đã đăng nhập đồng bộ toàn cổng"""
+    st.session_state.is_admin_mode = (
+        row_u["Vai trò"] == "Ban Giám hiệu"
+        or str(row_u["Tên đăng nhập"]).strip().lower() == "admin"
+        or "Toàn quyền" in str(row_u.get("Quyền quản lý", ""))
+    )
+    st.session_state.user_login = {
+        "logged_in": True,
+        "username": str(row_u["Tên đăng nhập"]).strip(),
+        "fullname": str(row_u["Họ và tên"]).strip(),
+        "role": str(row_u["Vai trò"]).strip(),
+        "chuc_danh": str(row_u.get("Chức danh", row_u["Vai trò"])).strip(),
+        "ma_lien_ket": str(row_u.get("Mã liên kết", "")).strip(),
+        "phone": str(row_u.get("Số điện thoại", "")).strip(),
+        "quyen_quan_ly": str(row_u.get("Quyền quản lý", "Cá nhân")).strip()
+    }
+    st.session_state["active_session_token"] = tok_val
+    st.session_state["active_session_remember"] = bool(remember_flag)
+    st.session_state["just_logged_out"] = False
+    st.query_params["token"] = tok_val
 
 # Quản lý phiên đăng nhập
 if "user_login" not in st.session_state:
@@ -596,6 +652,78 @@ if "user_login" not in st.session_state:
         "fullname": "",
         "role": ""
     }
+
+# Nếu vừa bấm Đăng xuất -> xóa sạch token khỏi trình duyệt (localStorage & sessionStorage)
+if st.session_state.get("clear_browser_token", False):
+    st.session_state["clear_browser_token"] = False
+    st.html("""
+    <span class="spa-switcher-anchor" style="display:none;"></span>
+    <script>
+    (function() {
+        try { localStorage.removeItem('thpt2_saved_token'); } catch(e) {}
+        try { sessionStorage.removeItem('thpt2_saved_token'); } catch(e) {}
+        try { window.parent.localStorage.removeItem('thpt2_saved_token'); } catch(e) {}
+        try { window.parent.sessionStorage.removeItem('thpt2_saved_token'); } catch(e) {}
+    })();
+    </script>
+    """, unsafe_allow_javascript=True)
+
+# Tự động đăng nhập 1 lần xuyên suốt mọi kênh khi có token hợp lệ trên URL
+token_curr = st.query_params.get("token", "")
+tai_khoan_ghi_nho = None
+
+if not st.session_state.user_login.get("logged_in", False):
+    if token_curr and not st.session_state.get("just_logged_out", False):
+        row_auto = xac_thuc_token_phien(token_curr, df_tai_khoan)
+        if row_auto is not None:
+            _set_logged_in_session(row_auto, token_curr, remember_flag=True)
+        else:
+            xoa_phien_ghi_nho(token_curr)
+            if "token" in st.query_params:
+                del st.query_params["token"]
+            st.html("""
+            <script>
+            try { localStorage.removeItem('thpt2_saved_token'); sessionStorage.removeItem('thpt2_saved_token'); } catch(e) {}
+            </script>
+            """, unsafe_allow_javascript=True)
+    elif not token_curr and not st.session_state.get("just_logged_out", False):
+        # Tự khôi phục token từ bộ nhớ trình duyệt nếu đã đăng nhập lần đầu trước đó
+        st.html("""
+        <span class="spa-switcher-anchor" style="display:none;"></span>
+        <script>
+        (function() {
+            try {
+                var tok = localStorage.getItem('thpt2_saved_token') || sessionStorage.getItem('thpt2_saved_token');
+                if (tok && tok.length > 10) {
+                    var url = new URL(window.location.href);
+                    if (!url.searchParams.get('token')) {
+                        url.searchParams.set('token', tok);
+                        window.location.replace(url.toString());
+                    }
+                }
+            } catch(e) {}
+        })();
+        </script>
+        """, unsafe_allow_javascript=True)
+else:
+    # Đảm bảo token luôn được duy trì trên URL và trình duyệt khi đang đăng nhập
+    active_tok = st.session_state.get("active_session_token") or token_curr
+    if not active_tok and st.session_state.user_login.get("username"):
+        active_tok = tao_token_phien(st.session_state.user_login["username"], han_ngay=30)
+        st.session_state["active_session_token"] = active_tok
+    if active_tok:
+        if st.query_params.get("token", "") != active_tok:
+            st.query_params["token"] = active_tok
+        rem_flag = st.session_state.get("active_session_remember", True)
+        storage_js = "localStorage" if rem_flag else "sessionStorage"
+        st.html(f"""
+        <span class="spa-switcher-anchor" style="display:none;"></span>
+        <script>
+        (function() {{
+            try {{ {storage_js}.setItem('thpt2_saved_token', {json.dumps(active_tok)}); }} catch(e) {{}}
+        }})();
+        </script>
+        """, unsafe_allow_javascript=True)
 
 # ========================================================
 # 2.1. HÀM ĐĂNG NHẬP HỆ THỐNG BẢO MẬT (SIDEBAR HOẶC DIALOG)
@@ -683,21 +811,10 @@ def render_khu_vuc_dang_nhap(key_prefix="sb_"):
                             if str(row_u.get("Trạng thái", "")) == "Tạm khóa":
                                 st.error("❌ Tài khoản này hiện đang bị tạm khóa!")
                             else:
+                                new_token = tao_token_phien(row_u["Tên đăng nhập"], han_ngay=30 if ghi_nho_tk else 1)
                                 if ghi_nho_tk:
-                                    new_token = secrets.token_hex(16)
                                     luu_phien_ghi_nho(new_token, row_u)
-                                    st.query_params["token"] = new_token
-                                st.session_state.is_admin_mode = (row_u["Vai trò"] == "Ban Giám hiệu" or row_u["Tên đăng nhập"] == "admin" or "Toàn quyền" in str(row_u.get("Quyền quản lý", "")))
-                                st.session_state.user_login = {
-                                    "logged_in": True,
-                                    "username": row_u["Tên đăng nhập"],
-                                    "fullname": row_u["Họ và tên"],
-                                    "role": row_u["Vai trò"],
-                                    "chuc_danh": row_u.get("Chức danh", row_u["Vai trò"]),
-                                    "ma_lien_ket": str(row_u.get("Mã liên kết", "")).strip(),
-                                    "phone": str(row_u.get("Số điện thoại", "")).strip(),
-                                    "quyen_quan_ly": str(row_u.get("Quyền quản lý", "Cá nhân")).strip()
-                                }
+                                _set_logged_in_session(row_u, new_token, remember_flag=bool(ghi_nho_tk))
                                 if "dang_nhap" in st.query_params:
                                     del st.query_params["dang_nhap"]
                                 st.rerun()
@@ -1046,16 +1163,18 @@ with st.sidebar:
 
         # Nút đăng xuất tài khoản
         if st.button("🚪 ĐĂNG XUẤT (THOÁT RA)", type="secondary", use_container_width=True):
-            token_to_del = st.query_params.get("token", "")
+            token_to_del = st.session_state.get("active_session_token") or st.query_params.get("token", "")
             if token_to_del:
                 xoa_phien_ghi_nho(token_to_del)
+                rev_set = st.session_state.get("revoked_tokens", set())
+                rev_set.add(token_to_del)
+                st.session_state["revoked_tokens"] = rev_set
+            if "token" in st.query_params:
                 del st.query_params["token"]
-            st.components.v1.html("""
-                <script>
-                    try { window.parent.localStorage.removeItem('thpt2_saved_token'); } catch(e) {}
-                    try { localStorage.removeItem('thpt2_saved_token'); } catch(e) {}
-                </script>
-            """, height=0, width=0)
+            st.session_state["active_session_token"] = ""
+            st.session_state["just_logged_out"] = True
+            st.session_state["clear_browser_token"] = True
+            st.session_state.is_admin_mode = False
             st.session_state.user_login = {
                 "logged_in": False,
                 "username": "",
