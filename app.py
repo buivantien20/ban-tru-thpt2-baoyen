@@ -653,13 +653,24 @@ if "user_login" not in st.session_state:
         "role": ""
     }
 
-# Nếu vừa bấm Đăng xuất -> xóa sạch token khỏi trình duyệt (localStorage & sessionStorage)
+def _doc_cookie_sso():
+    """Đọc cookie phiên đăng nhập SSO từ st.context.cookies (nếu trình duyệt đã lưu)"""
+    try:
+        if hasattr(st, "context") and hasattr(st.context, "cookies"):
+            val = st.context.cookies.get("thpt2_sso_token", "")
+            return urllib.parse.unquote(str(val or "")).strip()
+    except Exception:
+        pass
+    return ""
+
+# Nếu vừa bấm Đăng xuất -> xóa sạch token khỏi trình duyệt (Cookie + localStorage + sessionStorage)
 if st.session_state.get("clear_browser_token", False):
     st.session_state["clear_browser_token"] = False
     st.html("""
     <span class="spa-switcher-anchor" style="display:none;"></span>
     <script>
     (function() {
+        try { document.cookie = 'thpt2_sso_token=; path=/; max-age=0; SameSite=Lax'; } catch(e) {}
         try { localStorage.removeItem('thpt2_saved_token'); } catch(e) {}
         try { sessionStorage.removeItem('thpt2_saved_token'); } catch(e) {}
         try { window.parent.localStorage.removeItem('thpt2_saved_token'); } catch(e) {}
@@ -668,8 +679,8 @@ if st.session_state.get("clear_browser_token", False):
     </script>
     """, unsafe_allow_javascript=True)
 
-# Tự động đăng nhập 1 lần xuyên suốt mọi kênh khi có token hợp lệ trên URL
-token_curr = st.query_params.get("token", "")
+# Tự động đăng nhập 1 lần xuyên suốt mọi kênh từ URL token hoặc Cookie trình duyệt
+token_curr = st.query_params.get("token", "") or _doc_cookie_sso()
 tai_khoan_ghi_nho = None
 
 if not st.session_state.user_login.get("logged_in", False):
@@ -682,12 +693,17 @@ if not st.session_state.user_login.get("logged_in", False):
             if "token" in st.query_params:
                 del st.query_params["token"]
             st.html("""
+            <span class="spa-switcher-anchor" style="display:none;"></span>
             <script>
-            try { localStorage.removeItem('thpt2_saved_token'); sessionStorage.removeItem('thpt2_saved_token'); } catch(e) {}
+            try {
+                document.cookie = 'thpt2_sso_token=; path=/; max-age=0; SameSite=Lax';
+                localStorage.removeItem('thpt2_saved_token');
+                sessionStorage.removeItem('thpt2_saved_token');
+            } catch(e) {}
             </script>
             """, unsafe_allow_javascript=True)
     elif not token_curr and not st.session_state.get("just_logged_out", False):
-        # Tự khôi phục token từ bộ nhớ trình duyệt nếu đã đăng nhập lần đầu trước đó
+        # Lớp dự phòng: khôi phục từ localStorage/sessionStorage nếu mở URL trần
         st.html("""
         <span class="spa-switcher-anchor" style="display:none;"></span>
         <script>
@@ -705,8 +721,9 @@ if not st.session_state.user_login.get("logged_in", False):
         })();
         </script>
         """, unsafe_allow_javascript=True)
-else:
-    # Đảm bảo token luôn được duy trì trên URL và trình duyệt khi đang đăng nhập
+
+# Khối độc lập: Ngay khi đã đăng nhập (kể cả ngay lượt tự động đăng nhập đầu tiên) -> đồng bộ lưu Cookie + localStorage + URL
+if st.session_state.user_login.get("logged_in", False):
     active_tok = st.session_state.get("active_session_token") or token_curr
     if not active_tok and st.session_state.user_login.get("username"):
         active_tok = tao_token_phien(st.session_state.user_login["username"], han_ngay=30)
@@ -716,11 +733,16 @@ else:
             st.query_params["token"] = active_tok
         rem_flag = st.session_state.get("active_session_remember", True)
         storage_js = "localStorage" if rem_flag else "sessionStorage"
+        max_age_sec = 2592000 if rem_flag else 86400
+        tok_cookie_val = urllib.parse.quote(str(active_tok), safe="")
         st.html(f"""
         <span class="spa-switcher-anchor" style="display:none;"></span>
         <script>
         (function() {{
-            try {{ {storage_js}.setItem('thpt2_saved_token', {json.dumps(active_tok)}); }} catch(e) {{}}
+            try {{
+                document.cookie = 'thpt2_sso_token={tok_cookie_val}; path=/; max-age={max_age_sec}; SameSite=Lax';
+                {storage_js}.setItem('thpt2_saved_token', {json.dumps(active_tok)});
+            }} catch(e) {{}}
         }})();
         </script>
         """, unsafe_allow_javascript=True)
