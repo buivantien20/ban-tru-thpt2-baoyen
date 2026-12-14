@@ -193,8 +193,8 @@ def render_sticky_nav_bar(active_id=None):
         border: 1px solid #C9DFDB !important;
         border-left: 5px solid #087B82 !important;
         border-radius: 10px !important;
-        padding: 12px 16px !important;
-        margin: 4px 0 16px 0 !important;
+        padding: 10px 16px !important;
+        margin: 2px 0 12px 0 !important;
         box-shadow: 0 2px 6px rgba(13, 92, 117, 0.05) !important;
     }}
     .section-banner-title h3 {{
@@ -232,7 +232,7 @@ def render_sticky_nav_bar(active_id=None):
         position: sticky !important;
         top: 0px !important;
         z-index: 9999 !important;
-        margin: 0 0 16px 0 !important;
+        margin: 0 0 6px 0 !important;
         padding: 0 8px !important;
         border: 1px solid #c9dfdb !important;
         border-top: 3.5px solid #087b82 !important;
@@ -427,13 +427,30 @@ def render_sticky_nav_bar(active_id=None):
         </div>
     </nav>
 
-    <!-- SPA INSTANT CLIENT-SIDE SWITCHER (KHÔNG RELOAD TRANG - KHÔNG GIẬT) -->
+    <!-- SPA INSTANT CLIENT-SIDE SWITCHER (KHÔNG RELOAD TRANG - KHÔNG GIẬT - KHÔNG KHOẢNG TRỐNG THỪA) -->
     <style>
+    /* Ẩn hoàn toàn container rỗng của script SPA switcher để không sinh khoảng trống */
+    div[data-testid="stVerticalBlock"] > div:has(.spa-switcher-anchor),
+    div[data-testid="stElementContainer"]:has(.spa-switcher-anchor),
+    .element-container:has(.spa-switcher-anchor) {{
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+    }}
+    /* Ẩn cả wrapper cha của 8 kênh không active để triệt tiêu 100% flex-gap trống phía trên */
+    div[data-testid="stVerticalBlock"] > div:has(div[class*="st-key-kenh_panel_"]) {{
+        display: none !important;
+    }}
+    div[data-testid="stVerticalBlock"] > div:has(div.st-key-kenh_panel_{active_str}:not(.kenh-panel-hidden)),
+    div[data-testid="stVerticalBlock"] > div:has(div.kenh-panel-active) {{
+        display: block !important;
+    }}
     div[class*="st-key-kenh_panel_"] {{
         display: none !important;
     }}
     div[class*="st-key-kenh_panel_"].kenh-panel-active,
-    div.st-key-kenh_panel_{active_str} {{
+    div.st-key-kenh_panel_{active_str}:not(.kenh-panel-hidden) {{
         display: block !important;
     }}
     .kenh-panel-active {{
@@ -450,8 +467,21 @@ def render_sticky_nav_bar(active_id=None):
 
     # Đoạn mã JavaScript SPA Switcher chuyển kênh tức thì (0ms, không reload trình duyệt)
     js_switcher = r"""
+    <span class="spa-switcher-anchor" style="display:none;"></span>
     <script>
     (function() {
+        function activateKenhPanel(kId, target) {
+            var allPanels = document.querySelectorAll('div[class*="st-key-kenh_panel_"]');
+            allPanels.forEach(function(p) {
+                p.style.setProperty('display', 'none', 'important');
+                p.classList.remove('kenh-panel-active');
+                p.classList.add('kenh-panel-hidden');
+            });
+            target.classList.remove('kenh-panel-hidden');
+            target.classList.add('kenh-panel-active');
+            target.style.setProperty('display', 'block', 'important');
+        }
+
         function initKenhSwitcher() {
             var links = document.querySelectorAll('a[href*="?kenh="]');
             if (!links || links.length === 0) return;
@@ -474,16 +504,8 @@ def render_sticky_nav_bar(active_id=None):
                         e.preventDefault();
                         e.stopPropagation();
                         
-                        // 1. Ẩn tất cả các panel kênh
-                        var allPanels = document.querySelectorAll('div[class*="st-key-kenh_panel_"]');
-                        allPanels.forEach(function(p) {
-                            p.style.setProperty('display', 'none', 'important');
-                            p.classList.remove('kenh-panel-active');
-                        });
-                        
-                        // 2. Hiện kênh được chọn
-                        target.style.setProperty('display', 'block', 'important');
-                        target.classList.add('kenh-panel-active');
+                        // 1 & 2. Ẩn 8 kênh còn lại (kể cả wrapper cha) và hiện kênh được chọn
+                        activateKenhPanel(kId, target);
                         
                         // 3. Cập nhật active tab trên navbar
                         document.querySelectorAll('.shortcut-parent, .shortcut-home').forEach(function(el) {
@@ -526,12 +548,7 @@ def render_sticky_nav_bar(active_id=None):
             var hash = window.location.hash ? window.location.hash.substring(1) : '';
             var target = document.querySelector('div[class*="st-key-kenh_panel_' + kId + '"]');
             if (target) {
-                document.querySelectorAll('div[class*="st-key-kenh_panel_"]').forEach(function(p) {
-                    p.style.setProperty('display', 'none', 'important');
-                    p.classList.remove('kenh-panel-active');
-                });
-                target.style.setProperty('display', 'block', 'important');
-                target.classList.add('kenh-panel-active');
+                activateKenhPanel(kId, target);
                 
                 document.querySelectorAll('.shortcut-parent, .shortcut-home').forEach(function(el) {
                     el.classList.remove('active');
@@ -3703,7 +3720,7 @@ def render_cong_dieu_hanh_toan_dien(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai,
 
     def render_breadcrumb_kenh(kenh_id, ten_k):
         st_html(f"""
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:6px 14px; margin-bottom:14px; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:6px 14px; margin:0 0 6px 0; font-size:12px;">
             <div style="color:#64748B;">
                 <a href="?kenh=1" style="color:#0D5C75; text-decoration:none; font-weight:700;">🏠 Trang Chủ</a>
                 <span style="margin: 0 6px;">›</span>
