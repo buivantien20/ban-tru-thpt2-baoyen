@@ -598,72 +598,25 @@ if "user_login" not in st.session_state:
     }
 
 # ========================================================
-# 2.1. HÀM ĐĂNG NHẬP HỆ THỐNG & TRẢI NGHIỆM 1-CLICK DEMO (SIDEBAR HOẶC DIALOG)
+# 2.1. HÀM ĐĂNG NHẬP HỆ THỐNG BẢO MẬT (SIDEBAR HOẶC DIALOG)
 # ========================================================
 def render_khu_vuc_dang_nhap(key_prefix="sb_"):
     """
-    Khu vực đăng nhập thông minh:
-    - 4 nút 1-Click Demo trải nghiệm nhanh theo vai trò
-    - Form đăng nhập tài khoản / SĐT + mật khẩu hoặc mã bảo vệ 4 số
-    - Expander hướng dẫn & QR cài đặt App điện thoại
+    Khu vực đăng nhập chuẩn bảo mật:
+    - Chế độ Khách chỉ xem, không hiển thị danh sách tài khoản/mật khẩu mẫu, không có 1-Click Demo.
+    - Yêu cầu nhập đúng Tên đăng nhập / SĐT và Mật khẩu do nhà trường cấp để tác nghiệp.
     """
     st.markdown("""
-        <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px;">
-            <div style="font-size: 11px; font-weight: 800; color: #0D5C75; text-transform: uppercase;">
-                ⚡ TRẢI NGHIỆM NHANH (1-CLICK DEMO):
+        <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;">
+            <div style="font-size: 11px; font-weight: 800; color: #92400E; text-transform: uppercase;">
+                🔒 CHẾ ĐỘ KHÁCH — CHỈ XEM
+            </div>
+            <div style="font-size: 11.5px; color: #78350F; margin-top: 2px; line-height: 1.4;">
+                Vui lòng đăng nhập bằng tài khoản được cấp để tác nghiệp và chỉnh sửa dữ liệu.
             </div>
         </div>
     """, unsafe_allow_html=True)
-    
-    c_dm1, c_dm2 = st.columns(2)
-    with c_dm1:
-        if st.button("👑 BGH", key=f"{key_prefix}btn_quick_bgh", use_container_width=True, type="primary"):
-            st.session_state.is_admin_mode = True
-            st.session_state.user_login = {
-                "logged_in": True, "username": "admin", "fullname": "Ban Giám Hiệu",
-                "role": "Ban Giám hiệu", "chuc_danh": "Ban Giám Hiệu", "ma_lien_ket": "Toàn trường", "quyen_quan_ly": "Toàn quyền"
-            }
-            st.session_state.phan_he_hien_tai = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            st.session_state["radio_chon_phan_he"] = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            if "dang_nhap" in st.query_params:
-                del st.query_params["dang_nhap"]
-            st.rerun()
-        if st.button("🚩 Lớp trưởng", key=f"{key_prefix}btn_quick_hs", use_container_width=True):
-            st.session_state.is_admin_mode = False
-            st.session_state.user_login = {
-                "logged_in": True, "username": "hs0001", "fullname": "Em Nguyễn Thị Thanh Thảo",
-                "role": "Học sinh", "chuc_danh": "Lớp trưởng 10A1 & Trưởng phòng 301", "ma_lien_ket": "10A1", "quyen_quan_ly": "Cá nhân"
-            }
-            st.session_state.phan_he_hien_tai = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            st.session_state["radio_chon_phan_he"] = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            if "dang_nhap" in st.query_params:
-                del st.query_params["dang_nhap"]
-            st.rerun()
-    with c_dm2:
-        if st.button("👨‍🏫 Quản nhiệm", key=f"{key_prefix}btn_quick_qn", use_container_width=True):
-            st.session_state.is_admin_mode = False
-            st.session_state.user_login = {
-                "logged_in": True, "username": "quannhiem", "fullname": "Thầy Nguyễn Văn Quản Nhiệm",
-                "role": "Giáo viên quản lý", "chuc_danh": "Giáo viên Quản nhiệm KTX & GVCN", "ma_lien_ket": "10A1", "quyen_quan_ly": "Bộ phận"
-            }
-            st.session_state.phan_he_hien_tai = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            st.session_state["radio_chon_phan_he"] = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            if "dang_nhap" in st.query_params:
-                del st.query_params["dang_nhap"]
-            st.rerun()
-        if st.button("👨‍👩‍👧 Phụ huynh", key=f"{key_prefix}btn_quick_ph", use_container_width=True):
-            st.session_state.is_admin_mode = False
-            st.session_state.user_login = {
-                "logged_in": True, "username": "phuhuynh", "fullname": "Phụ Huynh Em Nguyễn Thị Thanh Thảo",
-                "role": "Phụ huynh học sinh", "chuc_danh": "Phụ huynh học sinh 10A1", "ma_lien_ket": "HS0001", "quyen_quan_ly": "Cá nhân"
-            }
-            st.session_state.phan_he_hien_tai = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            st.session_state["radio_chon_phan_he"] = "🏠 1. TRANG CHỦ ĐIỀU HÀNH"
-            if "dang_nhap" in st.query_params:
-                del st.query_params["dang_nhap"]
-            st.rerun()
 
-    st.markdown("<div style='border-top: 1px solid #E2E8F0; margin: 8px 0;'></div>", unsafe_allow_html=True)
     st.markdown("<div style='font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 6px;'>🔐 ĐĂNG NHẬP TÀI KHOẢN</div>", unsafe_allow_html=True)
 
     if tai_khoan_ghi_nho is not None:
@@ -703,7 +656,7 @@ def render_khu_vuc_dang_nhap(key_prefix="sb_"):
             st.rerun()
     else:
         with st.form(f"{key_prefix}form_dang_nhap_tk"):
-            ten_dn = st.text_input("👤 Tên đăng nhập / SĐT:", placeholder="admin, quannhiem, SĐT...", key=f"{key_prefix}in_user_val")
+            ten_dn = st.text_input("👤 Tên đăng nhập / SĐT:", placeholder="Nhập tài khoản hoặc SĐT được cấp...", key=f"{key_prefix}in_user_val")
             mat_khau = st.text_input("🔑 Mật khẩu:", type="password", placeholder="Nhập mật khẩu...", key=f"{key_prefix}in_pwd_val")
             ghi_nho_tk = st.checkbox("💾 Ghi nhớ trên thiết bị này", value=True, key=f"{key_prefix}in_rem_val")
             btn_login = st.form_submit_button("🚀 ĐĂNG NHẬP VÀO HỆ THỐNG", type="primary", use_container_width=True)
@@ -753,7 +706,7 @@ def render_khu_vuc_dang_nhap(key_prefix="sb_"):
                     else:
                         st.error(f"❌ Tài khoản hoặc SĐT '{ten_dn}' không tồn tại!")
 
-    with st.expander("📱 Cài đặt App & Tài khoản mẫu"):
+    with st.expander("📱 Cài đặt App lên điện thoại"):
         link_qr_cai_app = duong_dan_app_mobile if duong_dan_app_mobile else duong_dan_online
         st.markdown(f"""
         <div style="text-align:center; padding:8px; background:white; border-radius:8px; border:1px solid #E2E8F0; margin-bottom:8px;">
@@ -761,13 +714,7 @@ def render_khu_vuc_dang_nhap(key_prefix="sb_"):
             <div style="font-size:11px; color:#166534; font-weight:bold; margin-top:4px;">Quét QR để cài App điện thoại</div>
         </div>
         """, unsafe_allow_html=True)
-        st.markdown("""
-        **Tài khoản mẫu:**
-        - **BGH / Admin:** `admin` (MK: `bgh123`)
-        - **Quản nhiệm:** `quannhiem` (MK: `qn123`)
-        - **Học sinh:** `hs0001` (MK: `hs123`)
-        - **Phụ huynh:** `phuhuynh` (MK: `ph123`)
-        """)
+        st.caption("🔐 Thông tin tài khoản và mật khẩu đăng nhập được Ban Giám Hiệu cấp riêng cho từng cán bộ, giáo viên, học sinh và phụ huynh nhà trường.")
 
 @st.dialog("🔐 ĐĂNG NHẬP CỔNG ĐIỀU HÀNH THPT SỐ 2 BẢO YÊN")
 def dialog_dang_nhap_he_thong():
