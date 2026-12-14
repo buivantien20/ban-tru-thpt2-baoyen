@@ -222,8 +222,10 @@ def render_sticky_nav_bar(active_id=None):
     }}
 
     /* Căn giãn khoảng cách thoáng đãng bên trong mỗi kênh & thẻ chỉ số Metric */
-    div[class*="st-key-kenh_panel_"] > div[data-testid="stVerticalBlock"] {{
-        gap: 14px !important;
+    div[class*="st-key-kenh_panel_"] div[data-testid="stVerticalBlock"] {{
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
     }}
     div[data-testid="stMetric"] {{
         background: #FFFFFF !important;
@@ -469,17 +471,22 @@ def render_sticky_nav_bar(active_id=None):
     }}
     div[data-testid="stVerticalBlock"] > div:has(div.st-key-kenh_panel_{active_str}:not(.kenh-panel-hidden)),
     div[data-testid="stVerticalBlock"] > div:has(div.kenh-panel-active) {{
-        display: block !important;
+        display: flex !important;
+        flex-direction: column !important;
     }}
     div[class*="st-key-kenh_panel_"] {{
         display: none !important;
     }}
     div[class*="st-key-kenh_panel_"].kenh-panel-active,
     div.st-key-kenh_panel_{active_str}:not(.kenh-panel-hidden) {{
-        display: block !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
     }}
     .kenh-panel-active {{
-        display: block !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
         animation: kenhFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }}
     @keyframes kenhFadeIn {{
@@ -504,7 +511,9 @@ def render_sticky_nav_bar(active_id=None):
             });
             target.classList.remove('kenh-panel-hidden');
             target.classList.add('kenh-panel-active');
-            target.style.setProperty('display', 'block', 'important');
+            target.style.setProperty('display', 'flex', 'important');
+            target.style.setProperty('flex-direction', 'column', 'important');
+            target.style.setProperty('gap', '1rem', 'important');
         }
 
         function initKenhSwitcher() {
