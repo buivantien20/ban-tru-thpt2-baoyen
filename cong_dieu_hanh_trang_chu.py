@@ -193,12 +193,12 @@ def render_sticky_nav_bar(active_id=None):
         border: 1px solid #C9DFDB !important;
         border-left: 5px solid #087B82 !important;
         border-radius: 10px !important;
-        padding: 10px 16px !important;
-        margin: 2px 0 12px 0 !important;
+        padding: 13px 18px !important;
+        margin: 6px 0 14px 0 !important;
         box-shadow: 0 2px 6px rgba(13, 92, 117, 0.05) !important;
     }}
     .section-banner-title h3 {{
-        margin: 0 0 4px 0 !important;
+        margin: 0 0 5px 0 !important;
         padding: 0 !important;
         font-size: 16.5px !important;
         font-weight: 800 !important;
@@ -208,13 +208,38 @@ def render_sticky_nav_bar(active_id=None):
         align-items: center !important;
         gap: 8px !important;
     }}
+    .section-banner-title h3 a,
+    .section-banner-title a[data-testid="stHeaderActionElements"] {{
+        display: none !important;
+    }}
     .section-banner-subtitle {{
         display: block !important;
         font-size: 12.5px !important;
         color: #475569 !important;
         font-weight: 500 !important;
-        line-height: 1.4 !important;
-        margin: 0 !important;
+        line-height: 1.45 !important;
+        margin: 2px 0 0 0 !important;
+    }}
+
+    /* Căn giãn khoảng cách thoáng đãng bên trong mỗi kênh & thẻ chỉ số Metric */
+    div[class*="st-key-kenh_panel_"] > div[data-testid="stVerticalBlock"] {{
+        gap: 14px !important;
+    }}
+    div[data-testid="stMetric"] {{
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        padding: 12px 14px !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        margin: 2px 0 8px 0 !important;
+    }}
+    div[data-testid="stMetricLabel"] p {{
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+    }}
+    div[data-testid="stMetricValue"] {{
+        margin: 2px 0 4px 0 !important;
     }}
 
     /* 2. Ghim dính sát mép trên cùng tuyệt đối khi cuộn (Top: 0px) */
@@ -3720,7 +3745,7 @@ def render_cong_dieu_hanh_toan_dien(BASE_DIR, THU_MUC_NAM_HOC, nam_hoc_hien_tai,
 
     def render_breadcrumb_kenh(kenh_id, ten_k):
         st_html(f"""
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:6px 14px; margin:0 0 6px 0; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:8px 14px; margin:2px 0 10px 0; font-size:12.5px;">
             <div style="color:#64748B;">
                 <a href="?kenh=1" style="color:#0D5C75; text-decoration:none; font-weight:700;">🏠 Trang Chủ</a>
                 <span style="margin: 0 6px;">›</span>
